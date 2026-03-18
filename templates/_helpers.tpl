@@ -1,0 +1,169 @@
+{{- define "nuc-vault-secret-operator.name" -}}
+{{- default .Release.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.fullname" -}}
+{{- if .name -}}
+{{- if .context.Values.releasePrefix -}}
+{{- printf "%s-%s" .context.Values.releasePrefix .name | trunc 63 | trimAll "-" -}}
+{{- else -}}
+{{- printf "%s-%s" (include "nuc-vault-secret-operator.name" .context) .name | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- else -}}
+{{- include "nuc-vault-secret-operator.name" .context -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.labels" -}}
+app.kubernetes.io/name: {{ include "nuc-vault-secret-operator.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+helm.sh/chart: {{ include "nuc-vault-secret-operator.chart" . }}
+{{- if .Chart.AppVersion }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.hookAnnotations" -}}
+helm.sh/hook: pre-install,pre-upgrade
+helm.sh/hook-weight: "1"
+helm.sh/hook-delete-policy: before-hook-creation
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.tplvalues.render" -}}
+{{- if typeIs "string" .value -}}
+{{- tpl .value .context -}}
+{{- else -}}
+{{- tpl (.value | toYaml) .context -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.defaultVaultAuthName" -}}
+{{- if .Values.vaultAuth.name -}}
+{{- .Values.vaultAuth.name -}}
+{{- else -}}
+{{- $globalProject := "" -}}
+{{- if and .Values.global (hasKey .Values.global "project") -}}
+{{- $globalProject = .Values.global.project -}}
+{{- end -}}
+{{- default (include "nuc-vault-secret-operator.fullname" (dict "context" .)) $globalProject -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.tplContext" -}}
+{{- $tplContext := deepCopy . -}}
+{{- if .Values.global -}}
+{{- $_ := set $tplContext "Values" (mergeOverwrite (deepCopy .Values.global) .Values) -}}
+{{- end -}}
+{{- $tplContext | toYaml -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.resourceLabels" -}}
+{{- $root := .root -}}
+{{- $item := .item | default dict -}}
+{{- $labels := mustMergeOverwrite (dict) (include "nuc-vault-secret-operator.labels" $root | fromYaml) ($root.Values.commonLabels | default dict) ($item.labels | default dict) -}}
+{{- toYaml $labels -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.resourceAnnotations" -}}
+{{- $root := .root -}}
+{{- $item := .item | default dict -}}
+{{- $annotations := mustMergeOverwrite (dict) (include "nuc-vault-secret-operator.hookAnnotations" $root | fromYaml) ($root.Values.commonAnnotations | default dict) ($item.annotations | default dict) -}}
+{{- toYaml $annotations -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.renderMetadata" -}}
+{{- $root := .root -}}
+{{- $item := .item | default dict -}}
+metadata:
+  name: {{ .name }}
+  namespace: {{ default $root.Release.Namespace $item.namespace }}
+  labels:
+{{ include "nuc-vault-secret-operator.resourceLabels" (dict "root" $root "item" $item) | nindent 4 }}
+  annotations:
+{{ include "nuc-vault-secret-operator.resourceAnnotations" (dict "root" $root "item" $item) | nindent 4 }}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.renderVaultAuthSpec" -}}
+{{- $root := .root -}}
+{{- $item := .item | default dict -}}
+{{- $tplContext := .tplContext -}}
+{{- if $item.spec -}}
+{{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" $item.spec "context" $tplContext) }}
+{{- else -}}
+method: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.method | default "kubernetes") "context" $tplContext) }}
+mount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.mount | default "kubernetes_esxi") "context" $tplContext) }}
+kubernetes:
+  role: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" (required "values.vaultAuth.role is required when vaultAuth is configured" $item.role) "context" $tplContext) }}
+  serviceAccount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.serviceAccount | default "default") "context" $tplContext) }}
+{{- end -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.renderVaultStaticSecretSpec" -}}
+{{- $root := .root -}}
+{{- $name := .name -}}
+{{- $item := .item | default dict -}}
+{{- $tplContext := .tplContext -}}
+{{- $defaultVaultAuthName := .defaultVaultAuthName -}}
+{{- if $item.spec -}}
+{{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" $item.spec "context" $tplContext) }}
+{{- else -}}
+{{- $destinationType := $item.destinationType | default $item.type -}}
+vaultAuthRef: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.vaultAuthRef | default $defaultVaultAuthName) "context" $tplContext) }}
+type: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.vaultType | default "kv-v2") "context" $tplContext) }}
+mount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.mount | default "develop") "context" $tplContext) }}
+path: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" (required (printf "values.vaultStaticSecrets.%s.path is required" $name) $item.path) "context" $tplContext) }}
+refreshAfter: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.refreshAfter | default "1m") "context" $tplContext) }}
+destination:
+  name: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.destSec | default $name) "context" $tplContext) }}
+  {{- if not (eq $item.create false) }}
+  create: true
+  {{- end }}
+  {{- with $destinationType }}
+  type: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" . "context" $tplContext) }}
+  {{- end }}
+{{- with $item.restartTargets }}
+rolloutRestartTargets:
+  {{- range . }}
+  {{- if kindIs "string" . }}
+  - kind: Deployment
+    name: {{ . | quote }}
+  {{- else }}
+  - kind: {{ .kind | default "Deployment" }}
+    name: {{ .name | quote }}
+  {{- end }}
+  {{- end }}
+{{- end }}
+{{- end -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.renderVaultAuth" -}}
+{{- $root := .root -}}
+{{- $item := .item | default dict -}}
+{{- $tplContext := include "nuc-vault-secret-operator.tplContext" $root | fromYaml -}}
+{{- $name := $item.name | default (include "nuc-vault-secret-operator.defaultVaultAuthName" $root) -}}
+---
+apiVersion: {{ default $root.Values.apiVersions.vaultAuth $item.apiVersion }}
+kind: VaultAuth
+{{ include "nuc-vault-secret-operator.renderMetadata" (dict "root" $root "item" $item "name" $name) }}
+spec:
+{{ include "nuc-vault-secret-operator.renderVaultAuthSpec" (dict "root" $root "item" $item "tplContext" $tplContext) | nindent 2 }}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.renderVaultStaticSecret" -}}
+{{- $root := .root -}}
+{{- $name := .name -}}
+{{- $item := .item | default dict -}}
+{{- $tplContext := include "nuc-vault-secret-operator.tplContext" $root | fromYaml -}}
+{{- $defaultVaultAuthName := include "nuc-vault-secret-operator.defaultVaultAuthName" $root -}}
+---
+apiVersion: {{ default $root.Values.apiVersions.vaultStaticSecret $item.apiVersion }}
+kind: VaultStaticSecret
+{{ include "nuc-vault-secret-operator.renderMetadata" (dict "root" $root "item" $item "name" $name) }}
+spec:
+{{ include "nuc-vault-secret-operator.renderVaultStaticSecretSpec" (dict "root" $root "name" $name "item" $item "tplContext" $tplContext "defaultVaultAuthName" $defaultVaultAuthName) | nindent 2 }}
+{{- end -}}

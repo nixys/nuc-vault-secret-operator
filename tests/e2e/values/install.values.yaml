@@ -1,0 +1,30 @@
+commonLabels:
+  test-suite: e2e
+
+commonAnnotations:
+  test-suite: e2e
+
+vaultAuth:
+  name: e2e-auth
+  mount: kubernetes_e2e
+  role: e2e-role
+  serviceAccount: default
+
+vaultStaticSecrets:
+  e2e-config:
+    path: app/e2e/config
+    mount: kv
+    refreshAfter: 30s
+    destSec: e2e-config-secret
+    create: true
+    type: Opaque
+    restartTargets:
+      - e2e-app
+  e2e-env:
+    vaultAuthRef: e2e-auth
+    path: app/e2e/env
+    mount: kv
+    refreshAfter: 45s
+    destSec: e2e-env-secret
+    create: false
+    type: kubernetes.io/basic-auth

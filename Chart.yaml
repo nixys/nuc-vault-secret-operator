@@ -1,0 +1,7 @@
+---
+apiVersion: v2
+name: nuc-vault-secret-operator
+description: Helm chart for Vault Secret Operator resources
+type: application
+version: 0.1.1
+appVersion: "1.16.0"

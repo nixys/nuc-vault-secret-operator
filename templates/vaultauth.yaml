@@ -1,0 +1,4 @@
+{{- $vaultAuth := $.Values.vaultAuth | default dict -}}
+{{- if $vaultAuth }}
+{{ include "nuc-vault-secret-operator.renderVaultAuth" (dict "root" $ "item" $vaultAuth) }}
+{{- end }}

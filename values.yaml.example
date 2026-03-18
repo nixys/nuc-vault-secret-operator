@@ -1,0 +1,57 @@
+# Example values for the Vault Secret Operator chart.
+# Render with:
+#   helm template nuc-vault-secret-operator . -f values.yaml.example
+
+nameOverride: vault-secrets
+
+commonLabels:
+  platform: vso
+commonAnnotations:
+  team: platform
+
+apiVersions:
+  vaultAuth: secrets.hashicorp.com/v1beta1
+  vaultStaticSecret: secrets.hashicorp.com/v1beta1
+
+vaultAuth:
+  name: app-auth
+  namespace: secrets-system
+  labels:
+    component: auth
+  annotations:
+    note: auth
+  method: kubernetes
+  mount: kubernetes_vsphere
+  role: backend_php_oms_services_example
+  serviceAccount: app-sa
+
+vaultStaticSecrets:
+  app-config:
+    namespace: app
+    labels:
+      component: secret
+    annotations:
+      note: config
+    mount: kv-apps
+    path: app/dev/config
+    refreshAfter: 10s
+    destSec: app-config-secret
+    create: true
+    destinationType: Opaque
+    restartTargets:
+      - app
+      - kind: StatefulSet
+        name: app-worker
+  app-env:
+    namespace: app
+    labels:
+      component: secret
+    annotations:
+      note: env
+    vaultAuthRef: app-auth
+    mount: kv-apps
+    path: app/dev/env
+    refreshAfter: 30s
+    destSec: app-env-secret
+    create: false
+    type: kubernetes.io/basic-auth

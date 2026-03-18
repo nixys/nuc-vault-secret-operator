@@ -1,0 +1,83 @@
+stages:
+  - lint
+  - unit-tests
+  - smoke-tests
+  - compatibility-tests
+  - render
+  - validate
+
+variables:
+  CHART_DIR: "."
+  RELEASE_NAME: "nuc-release"
+  RELEASE_NAMESPACE: "default"
+  KUBE_VERSION: "1.35.2"
+  RENDER_DIR: ".rendered"
+  HELM_EXAMPLE_VALUES: "values.yaml.example"
+
+default:
+  image:
+    name: alpine/helm:4
+    entrypoint: ["/bin/sh", "-c"]
+
+lint:
+  stage: lint
+  script:
+    - helm lint .
+
+unit_tests:
+  stage: unit-tests
+  script:
+    - helm plugin install https://github.com/helm-unittest/helm-unittest.git --verify=false
+    - helm unittest -f 'tests/units/*_test.yaml' .
+
+smoke_tests:
+  stage: smoke-tests
+  before_script:
+    - apk add --no-cache python3 py3-yaml
+  script:
+    - python3 tests/smokes/run/smoke.py
+
+compatibility_tests:
+  stage: compatibility-tests
+  variables:
+    GIT_DEPTH: "0"
+  before_script:
+    - apk add --no-cache git
+    - git fetch --tags --force
+  script:
+    - sh tests/units/backward_compatibility_test.sh
+
+render_manifests:
+  stage: render
+  script:
+    - mkdir -p "$RENDER_DIR"
+    - >
+      helm template
+      "$RELEASE_NAME"
+      "$CHART_DIR"
+      --namespace "$RELEASE_NAMESPACE"
+      -f "$HELM_EXAMPLE_VALUES"
+      > "$RENDER_DIR/all.yaml"
+    - test -s "$RENDER_DIR/all.yaml"
+  artifacts:
+    when: always
+    paths:
+      - .rendered/
+
+kubeconform_validate:
+  image:
+    name: ghcr.io/yannh/kubeconform:latest-alpine
+    entrypoint: [""]
+  stage: validate
+  needs:
+    - job: render_manifests
+      artifacts: true
+  script:
+    - >
+      /kubeconform
+      -summary
+      -strict
+      -output json
+      -ignore-missing-schemas
+      -kubernetes-version "$KUBE_VERSION"
+      "$RENDER_DIR/all.yaml"

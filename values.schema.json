@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "nuc-vault-secret-operator values",
+  "description": "Schema for nuc-vault-secret-operator Helm chart values.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "nameOverride": {
+      "type": "string",
+      "description": "Override the generated base name."
+    },
+    "releasePrefix": {
+      "type": "string",
+      "description": "Optional prefix used for generated names."
+    },
+    "commonLabels": {
+      "$ref": "#/definitions/stringMap",
+      "description": "Labels merged into every rendered resource."
+    },
+    "commonAnnotations": {
+      "$ref": "#/definitions/stringMap",
+      "description": "Annotations merged into every rendered resource."
+    },
+    "global": {
+      "$ref": "#/definitions/freeFormObject",
+      "description": "Global values available to tpl-rendered strings."
+    },
+    "apiVersions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultAuth": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "vaultStaticSecret": {
+          "$ref": "#/definitions/nonEmptyString"
+        }
+      }
+    },
+    "vaultAuth": {
+      "$ref": "#/definitions/vaultAuth",
+      "description": "Single VaultAuth resource configuration."
+    },
+    "vaultStaticSecrets": {
+      "$ref": "#/definitions/vaultStaticSecretMap",
+      "description": "Map of VaultStaticSecret resources keyed by resource name."
+    }
+  },
+  "definitions": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringMap": {
+      "type": "object",
+      "default": {},
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "freeFormObject": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": true
+    },
+    "rolloutRestartTarget": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/nonEmptyString"
+            },
+            "name": {
+              "$ref": "#/definitions/nonEmptyString"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      ]
+    },
+    "vaultAuth": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "apiVersion": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "mount": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "serviceAccount": {
+          "type": "string"
+        },
+        "spec": {
+          "$ref": "#/definitions/freeFormObject"
+        }
+      }
+    },
+    "vaultStaticSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "apiVersion": {
+          "type": "string"
+        },
+        "vaultAuthRef": {
+          "type": "string"
+        },
+        "vaultType": {
+          "type": "string"
+        },
+        "mount": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "refreshAfter": {
+          "type": "string"
+        },
+        "destSec": {
+          "type": "string"
+        },
+        "create": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string"
+        },
+        "destinationType": {
+          "type": "string"
+        },
+        "restartTargets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rolloutRestartTarget"
+          }
+        },
+        "spec": {
+          "$ref": "#/definitions/freeFormObject"
+        }
+      }
+    },
+    "vaultStaticSecretMap": {
+      "type": "object",
+      "default": {},
+      "propertyNames": {
+        "$ref": "#/definitions/nonEmptyString"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/vaultStaticSecret"
+      }
+    }
+  }
+}
