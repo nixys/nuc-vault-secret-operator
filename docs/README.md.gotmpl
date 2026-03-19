@@ -1,0 +1,72 @@
+# NUC Vault Secret Operator
+
+Helm chart for rendering HashiCorp Vault Secret Operator resources from declarative values.
+
+The chart does not install Vault Secret Operator CRDs or the operator itself. It renders `VaultAuth` and `VaultStaticSecret` resources expected to be supported by the target cluster.
+
+## Quick Start
+
+Render the example configuration:
+
+```bash
+helm template nuc-vault-secret-operator . -f values.yaml.example
+```
+
+Install the chart:
+
+```bash
+helm install nuc-vault-secret-operator . \
+  --namespace secrets-system \
+  --create-namespace \
+  -f values.yaml.example
+```
+
+Install the local README generator hook:
+
+```bash
+pre-commit install
+pre-commit install-hooks
+```
+
+## Supported Resources
+
+- `VaultAuth`
+- `VaultStaticSecret`
+
+## Values Model
+
+The chart exposes a `vaultAuths` map keyed by resource name, a backward-compatible legacy `vaultAuth` object, and a `vaultStaticSecrets` map keyed by resource name.
+
+Global controls:
+
+- `nameOverride`
+- `releasePrefix`
+- `commonLabels`
+- `commonAnnotations`
+- `global`
+- `apiVersions.*`
+
+The values contract is validated by [values.schema.json](values.schema.json).
+
+## Helm Values
+
+This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [values.yaml](values.yaml) comments or [docs/README.md.gotmpl](docs/README.md.gotmpl), then run `pre-commit run helm-docs --all-files` or `make docs`.
+
+{{ template "chart.valuesTable" . }}
+
+## Included Values Files
+
+- [values.yaml](values.yaml): minimal defaults that render no resources.
+- [values.yaml.example](values.yaml.example): complete example covering both supported resource types.
+
+## Testing
+
+Representative local commands:
+
+```bash
+helm lint . -f values.yaml.example
+helm template nuc-vault-secret-operator . -f values.yaml.example
+helm unittest -f 'tests/units/*_test.yaml' .
+sh tests/units/backward_compatibility_test.sh
+python3 tests/smokes/run/smoke.py
+```

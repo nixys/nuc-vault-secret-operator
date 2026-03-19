@@ -1,0 +1,38 @@
+nameOverride: vault-platform
+
+commonLabels:
+  platform: vso
+  component: shared
+  tier: common
+
+commonAnnotations:
+  team: platform
+  note: common
+
+apiVersions:
+  vaultAuth: example.net/v1alpha1
+
+vaultAuths:
+  merged-auth:
+    labels:
+      component: auth
+      tier: control
+    annotations:
+      note: external
+    mount: kubernetes_eks
+    role: merged-role
+    serviceAccount: merged-sa
+
+vaultStaticSecrets:
+  merged-secret:
+    apiVersion: example.net/v1alpha2
+    labels:
+      component: secret
+    annotations:
+      note: external-secret
+    path: app/dev/env
+    mount: shared
+    refreshAfter: 15s
+    destSec: app-secret
+    create: false
+    type: kubernetes.io/dockerconfigjson

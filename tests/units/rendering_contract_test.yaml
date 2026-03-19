@@ -1,0 +1,110 @@
+suite: rendering contract
+templates:
+  - templates/vaultauth.yaml
+  - templates/vaultstaticsecret.yaml
+release:
+  name: unit-test
+  namespace: unit-namespace
+
+tests:
+  - it: renders no VaultAuth documents by default
+    template: templates/vaultauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders no VaultStaticSecret documents by default
+    template: templates/vaultstaticsecret.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: applies helper defaults and overrides for VaultAuth
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/vaultauth.yaml
+    documentSelector:
+      path: metadata.name
+      value: merged-auth
+    asserts:
+      - isKind:
+          of: VaultAuth
+      - equal:
+          path: apiVersion
+          value: example.net/v1alpha1
+      - equal:
+          path: metadata.namespace
+          value: unit-namespace
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: vault-platform
+      - equal:
+          path: metadata.labels.platform
+          value: vso
+      - equal:
+          path: metadata.labels.component
+          value: auth
+      - equal:
+          path: metadata.labels.tier
+          value: control
+      - equal:
+          path: metadata.annotations.team
+          value: platform
+      - equal:
+          path: metadata.annotations.note
+          value: external
+      - equal:
+          path: spec.mount
+          value: kubernetes_eks
+      - equal:
+          path: spec.kubernetes.role
+          value: merged-role
+
+  - it: renders multiple VaultAuth documents from the keyed map and preserves sort order
+    set:
+      vaultAuths.beta-auth.role: beta-role
+      vaultAuths.alpha-auth.role: alpha-role
+    template: templates/vaultauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 2
+
+  - it: renders VaultStaticSecret with merged metadata and default namespace
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/vaultstaticsecret.yaml
+    documentSelector:
+      path: metadata.name
+      value: merged-secret
+    asserts:
+      - isKind:
+          of: VaultStaticSecret
+      - equal:
+          path: apiVersion
+          value: example.net/v1alpha2
+      - equal:
+          path: metadata.namespace
+          value: unit-namespace
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: vault-platform
+      - equal:
+          path: metadata.labels.component
+          value: secret
+      - equal:
+          path: metadata.annotations.team
+          value: platform
+      - equal:
+          path: metadata.annotations.note
+          value: external-secret
+      - equal:
+          path: spec.vaultAuthRef
+          value: merged-auth
+      - equal:
+          path: spec.destination.name
+          value: app-secret
+      - notExists:
+          path: spec.destination.create
+      - equal:
+          path: spec.destination.type
+          value: kubernetes.io/dockerconfigjson
