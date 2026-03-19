@@ -24,6 +24,10 @@ variables:
   RENDER_DIR: ".rendered"
   HELM_EXAMPLE_VALUES: "values.yaml.example"
 
+  CHART_PATH: "./"
+  HARBOR_REGISTRY: $REGISTRY_NAME
+  HARBOR_PROJECT: "public"
+
 default:
   image:
     name: alpine/helm:4
