@@ -1,3 +1,9 @@
+include:
+  - project: "apps/nuc-subcharts/gitlab-ci"
+    ref: "main"
+    file:
+      - "/publish-subchart.gitlab-ci.yml"
+
 stages:
   - lint
   - unit-tests
@@ -5,6 +11,10 @@ stages:
   - compatibility-tests
   - render
   - validate
+
+  - validate-tag
+  - package
+  - publish
 
 variables:
   CHART_DIR: "."
