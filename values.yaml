@@ -18,7 +18,7 @@ apiVersions:
   # -- Default apiVersion for VaultStaticSecret resources.
   vaultStaticSecret: secrets.hashicorp.com/v1beta1
 
-# -- Single VaultAuth resource configuration.
+# -- Deprecated single VaultAuth resource configuration kept for backward compatibility.
 # @default -- {}
 vaultAuth: {}
   # name: app-auth
@@ -32,6 +32,28 @@ vaultAuth: {}
   # serviceAccount: default
   # spec: {}
 
+# -- VaultAuth resources keyed by resource name.
+vaultAuths:
+  __helm_docs_example__:
+    # -- Namespace for the VaultAuth resource. Defaults to the Helm release namespace.
+    namespace: documentation-placeholder
+    # -- Resource-specific labels.
+    labels: {}
+    # -- Resource-specific annotations.
+    annotations: {}
+    # -- Per-resource apiVersion override.
+    apiVersion: secrets.hashicorp.com/v1beta1
+    # -- Vault auth method.
+    method: kubernetes
+    # -- Vault auth mount.
+    mount: kubernetes_esxi
+    # -- Vault role.
+    role: app-role
+    # -- Kubernetes ServiceAccount used by VSO.
+    serviceAccount: default
+    # -- Optional raw spec rendered as-is. When set, shorthand fields above are ignored.
+    spec: {}
+
 # -- VaultStaticSecret resources keyed by resource name.
 vaultStaticSecrets:
   __helm_docs_example__:
@@ -43,7 +65,7 @@ vaultStaticSecrets:
     annotations: {}
     # -- Per-resource apiVersion override.
     apiVersion: secrets.hashicorp.com/v1beta1
-    # -- VaultAuth reference. Defaults to `vaultAuth.name`, `global.project`, or the generated chart fullname.
+    # -- VaultAuth reference. Defaults to `global.project`, the sole `vaultAuths` key, legacy `vaultAuth.name`, or the generated chart fullname for legacy `vaultAuth`.
     vaultAuthRef: documentation-placeholder
     # -- Secret engine type for VSO.
     vaultType: kv-v2

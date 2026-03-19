@@ -12,16 +12,16 @@ commonAnnotations:
 apiVersions:
   vaultAuth: example.net/v1alpha1
 
-vaultAuth:
-  name: merged-auth
-  labels:
-    component: auth
-    tier: control
-  annotations:
-    note: external
-  mount: kubernetes_eks
-  role: merged-role
-  serviceAccount: merged-sa
+vaultAuths:
+  merged-auth:
+    labels:
+      component: auth
+      tier: control
+    annotations:
+      note: external
+    mount: kubernetes_eks
+    role: merged-role
+    serviceAccount: merged-sa
 
 vaultStaticSecrets:
   merged-secret:

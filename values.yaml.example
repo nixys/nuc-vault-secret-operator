@@ -13,17 +13,27 @@ apiVersions:
   vaultAuth: secrets.hashicorp.com/v1beta1
   vaultStaticSecret: secrets.hashicorp.com/v1beta1
 
-vaultAuth:
-  name: app-auth
-  namespace: secrets-system
-  labels:
-    component: auth
-  annotations:
-    note: auth
-  method: kubernetes
-  mount: kubernetes_vsphere
-  role: backend_php_oms_services_example
-  serviceAccount: app-sa
+vaultAuths:
+  app-auth:
+    namespace: secrets-system
+    labels:
+      component: auth
+    annotations:
+      note: auth
+    method: kubernetes
+    mount: kubernetes_vsphere
+    role: backend_services_example
+    serviceAccount: app-sa
+  jobs-auth:
+    namespace: secrets-system
+    labels:
+      component: auth
+    annotations:
+      note: jobs
+    method: kubernetes
+    mount: kubernetes_jobs
+    role: batch_jobs_example
+    serviceAccount: jobs-sa
 
 vaultStaticSecrets:
   app-config:
@@ -32,6 +42,7 @@ vaultStaticSecrets:
       component: secret
     annotations:
       note: config
+    vaultAuthRef: app-auth
     mount: kv-apps
     path: app/dev/config
     refreshAfter: 10s
@@ -55,3 +66,16 @@ vaultStaticSecrets:
     destSec: app-env-secret
     create: false
     type: kubernetes.io/basic-auth
+  jobs-env:
+    namespace: jobs
+    labels:
+      component: secret
+    annotations:
+      note: jobs
+    vaultAuthRef: jobs-auth
+    mount: kv-jobs
+    path: jobs/dev/env
+    refreshAfter: 45s
+    destSec: jobs-env-secret
+    create: true
+    destinationType: Opaque

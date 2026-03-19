@@ -35,7 +35,7 @@ pre-commit install-hooks
 
 ## Values Model
 
-The chart exposes one optional `vaultAuth` object and one `vaultStaticSecrets` map keyed by resource name.
+The chart exposes a `vaultAuths` map keyed by resource name, a backward-compatible legacy `vaultAuth` object, and a `vaultStaticSecrets` map keyed by resource name.
 
 Global controls:
 

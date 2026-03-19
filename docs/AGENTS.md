@@ -79,7 +79,8 @@ For this chart repository, keep these assumptions explicit:
 - chart rendering support and cluster installability are different concerns
 - resource support depends on Vault Secrets Operator CRDs being installed in the cluster
 - the chart renders only `VaultAuth` and `VaultStaticSecret` resources
-- `vaultAuth` is a single-object contract, while `vaultStaticSecrets` is a name-keyed resource map
+- `vaultAuths` and `vaultStaticSecrets` are name-keyed resource maps
+- legacy `vaultAuth` remains supported only for backward compatibility
 - shorthand fields and raw `spec` pass-through are both part of the public contract
 
 ## Test Layers

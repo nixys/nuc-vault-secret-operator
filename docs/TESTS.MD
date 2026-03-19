@@ -35,7 +35,8 @@ The unit layer currently covers:
    - merged labels and annotations
    - namespace fallback for namespaced resources
    - global and per-resource `apiVersion` overrides
-   - `vaultAuth` defaulting
+   - `vaultAuthRef` defaulting
+   - multiple `vaultAuths` rendering
    - `vaultStaticSecrets` shorthand rendering
 
 2. `example_resources_test.yaml`
@@ -189,7 +190,7 @@ The smoke suite currently covers:
    - global and per-resource `apiVersion` override behavior
 
 4. `example-render`
-   Renders `values.yaml.example` and verifies that both supported resource kinds are produced from the example configuration.
+   Renders `values.yaml.example` and verifies that multiple `VaultAuth` and `VaultStaticSecret` resources are produced from the example configuration.
 
 ## Prerequisites
 

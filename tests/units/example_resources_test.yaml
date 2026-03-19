@@ -12,10 +12,10 @@ tests:
       - ../../values.yaml.example
     asserts:
       - hasDocuments:
-          count: 1
+          count: 2
         template: templates/vaultauth.yaml
       - hasDocuments:
-          count: 2
+          count: 3
         template: templates/vaultstaticsecret.yaml
 
   - it: renders the expected example manifests
@@ -43,6 +43,20 @@ tests:
           namespace: app
           any: true
         template: templates/vaultstaticsecret.yaml
+      - containsDocument:
+          kind: VaultAuth
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: jobs-auth
+          namespace: secrets-system
+          any: true
+        template: templates/vaultauth.yaml
+      - containsDocument:
+          kind: VaultStaticSecret
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: jobs-env
+          namespace: jobs
+          any: true
+        template: templates/vaultstaticsecret.yaml
 
   - it: renders the VaultAuth example
     values:
@@ -60,6 +74,23 @@ tests:
       - equal:
           path: spec.kubernetes.serviceAccount
           value: app-sa
+
+  - it: renders multiple VaultAuth resources from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultauth.yaml
+    documentSelector:
+      path: metadata.name
+      value: jobs-auth
+    asserts:
+      - isKind:
+          of: VaultAuth
+      - equal:
+          path: spec.mount
+          value: kubernetes_jobs
+      - equal:
+          path: spec.kubernetes.serviceAccount
+          value: jobs-sa
 
   - it: renders the config secret example with rollout restarts
     values:
@@ -102,3 +133,20 @@ tests:
           value: kubernetes.io/basic-auth
       - notExists:
           path: spec.destination.create
+
+  - it: renders the jobs secret example with explicit VaultAuth reference
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultstaticsecret.yaml
+    documentSelector:
+      path: metadata.name
+      value: jobs-env
+    asserts:
+      - isKind:
+          of: VaultStaticSecret
+      - equal:
+          path: spec.vaultAuthRef
+          value: jobs-auth
+      - equal:
+          path: spec.destination.create
+          value: true

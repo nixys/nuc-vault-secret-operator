@@ -4,11 +4,11 @@ commonLabels:
 commonAnnotations:
   test-suite: e2e
 
-vaultAuth:
-  name: e2e-auth
-  mount: kubernetes_e2e
-  role: e2e-role
-  serviceAccount: default
+vaultAuths:
+  e2e-auth:
+    mount: kubernetes_e2e
+    role: e2e-role
+    serviceAccount: default
 
 vaultStaticSecrets:
   e2e-config:

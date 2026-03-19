@@ -39,7 +39,11 @@
     },
     "vaultAuth": {
       "$ref": "#/definitions/vaultAuth",
-      "description": "Single VaultAuth resource configuration."
+      "description": "Deprecated single VaultAuth resource configuration kept for backward compatibility."
+    },
+    "vaultAuths": {
+      "$ref": "#/definitions/vaultAuthMap",
+      "description": "Map of VaultAuth resources keyed by resource name."
     },
     "vaultStaticSecrets": {
       "$ref": "#/definitions/vaultStaticSecretMap",
@@ -179,6 +183,16 @@
         "spec": {
           "$ref": "#/definitions/freeFormObject"
         }
+      }
+    },
+    "vaultAuthMap": {
+      "type": "object",
+      "default": {},
+      "propertyNames": {
+        "$ref": "#/definitions/nonEmptyString"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/vaultAuth"
       }
     },
     "vaultStaticSecretMap": {

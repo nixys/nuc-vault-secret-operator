@@ -43,14 +43,40 @@ helm.sh/hook-delete-policy: before-hook-creation
 {{- end -}}
 
 {{- define "nuc-vault-secret-operator.defaultVaultAuthName" -}}
-{{- if .Values.vaultAuth.name -}}
+{{- $vaultAuths := omit (.Values.vaultAuths | default dict) "__helm_docs_example__" -}}
+{{- if and .Values.vaultAuth .Values.vaultAuth.name -}}
 {{- .Values.vaultAuth.name -}}
 {{- else -}}
 {{- $globalProject := "" -}}
 {{- if and .Values.global (hasKey .Values.global "project") -}}
 {{- $globalProject = .Values.global.project -}}
 {{- end -}}
-{{- default (include "nuc-vault-secret-operator.fullname" (dict "context" .)) $globalProject -}}
+{{- if $globalProject -}}
+{{- $globalProject -}}
+{{- else if .Values.vaultAuth -}}
+{{- include "nuc-vault-secret-operator.fullname" (dict "context" .) -}}
+{{- else if eq (len $vaultAuths) 1 -}}
+{{- first (keys $vaultAuths) -}}
+{{- else -}}
+{{- include "nuc-vault-secret-operator.fullname" (dict "context" .) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.defaultVaultAuthRef" -}}
+{{- $vaultAuths := omit (.Values.vaultAuths | default dict) "__helm_docs_example__" -}}
+{{- $globalProject := "" -}}
+{{- if and .Values.global (hasKey .Values.global "project") -}}
+{{- $globalProject = .Values.global.project -}}
+{{- end -}}
+{{- if $globalProject -}}
+{{- $globalProject -}}
+{{- else if and .Values.vaultAuth .Values.vaultAuth.name -}}
+{{- .Values.vaultAuth.name -}}
+{{- else if .Values.vaultAuth -}}
+{{- include "nuc-vault-secret-operator.fullname" (dict "context" .) -}}
+{{- else if eq (len $vaultAuths) 1 -}}
+{{- first (keys $vaultAuths) -}}
 {{- end -}}
 {{- end -}}
 
@@ -96,7 +122,7 @@ metadata:
 {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" $item.spec "context" $tplContext) }}
 {{- else -}}
 method: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.method | default "kubernetes") "context" $tplContext) }}
-mount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.mount | default "kubernetes_esxi") "context" $tplContext) }}
+mount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.mount | default "kubernetes") "context" $tplContext) }}
 kubernetes:
   role: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" (required "values.vaultAuth.role is required when vaultAuth is configured" $item.role) "context" $tplContext) }}
   serviceAccount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.serviceAccount | default "default") "context" $tplContext) }}
@@ -113,7 +139,7 @@ kubernetes:
 {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" $item.spec "context" $tplContext) }}
 {{- else -}}
 {{- $destinationType := $item.destinationType | default $item.type -}}
-vaultAuthRef: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.vaultAuthRef | default $defaultVaultAuthName) "context" $tplContext) }}
+vaultAuthRef: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" (required (printf "values.vaultStaticSecrets.%s.vaultAuthRef is required when multiple vaultAuths are configured without global.project or legacy vaultAuth defaults" $name) ($item.vaultAuthRef | default $defaultVaultAuthName)) "context" $tplContext) }}
 type: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.vaultType | default "kv-v2") "context" $tplContext) }}
 mount: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" ($item.mount | default "develop") "context" $tplContext) }}
 path: {{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" (required (printf "values.vaultStaticSecrets.%s.path is required" $name) $item.path) "context" $tplContext) }}
@@ -143,9 +169,9 @@ rolloutRestartTargets:
 
 {{- define "nuc-vault-secret-operator.renderVaultAuth" -}}
 {{- $root := .root -}}
+{{- $name := .name -}}
 {{- $item := .item | default dict -}}
 {{- $tplContext := include "nuc-vault-secret-operator.tplContext" $root | fromYaml -}}
-{{- $name := $item.name | default (include "nuc-vault-secret-operator.defaultVaultAuthName" $root) -}}
 ---
 apiVersion: {{ default $root.Values.apiVersions.vaultAuth $item.apiVersion }}
 kind: VaultAuth
@@ -159,7 +185,7 @@ spec:
 {{- $name := .name -}}
 {{- $item := .item | default dict -}}
 {{- $tplContext := include "nuc-vault-secret-operator.tplContext" $root | fromYaml -}}
-{{- $defaultVaultAuthName := include "nuc-vault-secret-operator.defaultVaultAuthName" $root -}}
+{{- $defaultVaultAuthName := include "nuc-vault-secret-operator.defaultVaultAuthRef" $root -}}
 ---
 apiVersion: {{ default $root.Values.apiVersions.vaultStaticSecret $item.apiVersion }}
 kind: VaultStaticSecret

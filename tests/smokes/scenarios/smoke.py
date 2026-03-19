@@ -133,7 +133,7 @@ def check_example_render(context: SmokeContext) -> None:
     )
 
     documents = render.load_documents(output_path)
-    render.assert_doc_count(documents, 3)
+    render.assert_doc_count(documents, 5)
     render.assert_kinds(
         documents,
         {
@@ -145,6 +145,10 @@ def check_example_render(context: SmokeContext) -> None:
     vault_auth = render.select_document(documents, kind="VaultAuth", name="app-auth")
     render.assert_path(vault_auth, "metadata.namespace", "secrets-system")
     render.assert_path(vault_auth, "spec.kubernetes.serviceAccount", "app-sa")
+
+    jobs_auth = render.select_document(documents, kind="VaultAuth", name="jobs-auth")
+    render.assert_path(jobs_auth, "metadata.namespace", "secrets-system")
+    render.assert_path(jobs_auth, "spec.kubernetes.serviceAccount", "jobs-sa")
 
     app_config = render.select_document(
         documents, kind="VaultStaticSecret", name="app-config"
@@ -158,6 +162,10 @@ def check_example_render(context: SmokeContext) -> None:
     render.assert_path(app_env, "spec.vaultAuthRef", "app-auth")
     render.assert_path(app_env, "spec.destination.type", "kubernetes.io/basic-auth")
     render.assert_path_missing(app_env, "spec.destination.create")
+
+    jobs_env = render.select_document(documents, kind="VaultStaticSecret", name="jobs-env")
+    render.assert_path(jobs_env, "spec.vaultAuthRef", "jobs-auth")
+    render.assert_path(jobs_env, "spec.destination.create", True)
 
 
 SCENARIOS: list[tuple[str, Callable[[SmokeContext], None]]] = [

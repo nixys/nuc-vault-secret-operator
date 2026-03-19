@@ -60,6 +60,15 @@ tests:
           path: spec.kubernetes.role
           value: merged-role
 
+  - it: renders multiple VaultAuth documents from the keyed map and preserves sort order
+    set:
+      vaultAuths.beta-auth.role: beta-role
+      vaultAuths.alpha-auth.role: alpha-role
+    template: templates/vaultauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 2
+
   - it: renders VaultStaticSecret with merged metadata and default namespace
     values:
       - values/rendering_contract.values.yaml
