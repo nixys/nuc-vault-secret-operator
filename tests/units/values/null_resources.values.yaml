@@ -1,0 +1,5 @@
+vaultAuths:
+  nullable-auth: null
+
+vaultStaticSecrets:
+  nullable-secret: null

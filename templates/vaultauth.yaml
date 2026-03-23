@@ -4,7 +4,7 @@
 {{- end }}
 {{- range $name := keys ($.Values.vaultAuths | default dict) | sortAlpha }}
 {{- $vaultAuth := get $.Values.vaultAuths $name -}}
-{{- if ne $name "__helm_docs_example__" }}
+{{- if and (ne $name "__helm_docs_example__") $vaultAuth }}
 {{ include "nuc-vault-secret-operator.renderVaultAuth" (dict "root" $ "name" $name "item" $vaultAuth) }}
 {{- end }}
 {{- end }}

@@ -69,6 +69,14 @@ tests:
       - hasDocuments:
           count: 2
 
+  - it: skips VaultAuth documents for null map entries
+    values:
+      - values/null_resources.values.yaml
+    template: templates/vaultauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
   - it: renders VaultStaticSecret with merged metadata and default namespace
     values:
       - values/rendering_contract.values.yaml
@@ -108,3 +116,11 @@ tests:
       - equal:
           path: spec.destination.type
           value: kubernetes.io/dockerconfigjson
+
+  - it: skips VaultStaticSecret documents for null map entries
+    values:
+      - values/null_resources.values.yaml
+    template: templates/vaultstaticsecret.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
