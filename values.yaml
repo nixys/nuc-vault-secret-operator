@@ -1,3 +1,5 @@
+enabled: true
+
 # -- Override the generated base name if needed.
 nameOverride: ""
 
