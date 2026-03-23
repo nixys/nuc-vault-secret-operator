@@ -135,6 +135,16 @@
         }
       }
     },
+    "nullableVaultAuth": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/vaultAuth"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "vaultStaticSecret": {
       "type": "object",
       "additionalProperties": false,
@@ -189,6 +199,16 @@
         }
       }
     },
+    "nullableVaultStaticSecret": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/vaultStaticSecret"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "vaultAuthMap": {
       "type": "object",
       "default": {},
@@ -196,7 +216,7 @@
         "$ref": "#/definitions/nonEmptyString"
       },
       "additionalProperties": {
-        "$ref": "#/definitions/vaultAuth"
+        "$ref": "#/definitions/nullableVaultAuth"
       }
     },
     "vaultStaticSecretMap": {
@@ -206,7 +226,7 @@
         "$ref": "#/definitions/nonEmptyString"
       },
       "additionalProperties": {
-        "$ref": "#/definitions/vaultStaticSecret"
+        "$ref": "#/definitions/nullableVaultStaticSecret"
       }
     }
   }
