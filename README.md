@@ -1,7 +1,5 @@
 # NUC Vault Secret Operator
 
-[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/nuc-vault-secret-operator)](https://artifacthub.io/packages/search?repo=nuc-vault-secret-operator)
-
 Helm chart for rendering HashiCorp Vault Secret Operator resources from declarative values.
 
 The chart does not install Vault Secret Operator CRDs or the operator itself. It renders `VaultAuth` and `VaultStaticSecret` resources expected to be supported by the target cluster.
