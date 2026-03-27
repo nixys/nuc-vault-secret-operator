@@ -8,11 +8,21 @@ SCENARIO_CHOICES = [
     "schema-invalid-list-contract",
     "rendering-contract",
     "example-render",
+    "example-kubeconform",
 ]
+
+DEFAULT_KUBECONFORM_KUBERNETES_VERSION = "1.35.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
     repo_root = Path(__file__).resolve().parents[3]
+    default_kubeconform_schema_location = str(
+        repo_root
+        / "tests"
+        / "smokes"
+        / "schemas"
+        / "{{.ResourceKind}}-{{.Group}}-{{.ResourceAPIVersion}}.json"
+    )
     parser = argparse.ArgumentParser(
         description="Run smoke tests for the nuc-vault-secret-operator chart."
     )
@@ -46,5 +56,25 @@ def build_parser() -> argparse.ArgumentParser:
         "--keep-workdir",
         action="store_true",
         help="Keep the staged work directory after the run.",
+    )
+    parser.add_argument(
+        "--kubeconform-bin",
+        default="kubeconform",
+        help="Path to the kubeconform binary used by the example-kubeconform scenario.",
+    )
+    parser.add_argument(
+        "--kubeconform-kubernetes-version",
+        default=DEFAULT_KUBECONFORM_KUBERNETES_VERSION,
+        help="Kubernetes version passed to kubeconform.",
+    )
+    parser.add_argument(
+        "--kubeconform-schema-location",
+        default=default_kubeconform_schema_location,
+        help="Schema location template passed to kubeconform for custom resources.",
+    )
+    parser.add_argument(
+        "--kubeconform-skip-kinds",
+        default="",
+        help="Comma-separated kinds or GVKs skipped by kubeconform.",
     )
     return parser

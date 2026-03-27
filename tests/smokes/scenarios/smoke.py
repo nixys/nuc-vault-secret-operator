@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from tests.smokes.steps import chart, helm, render, system
+from tests.smokes.steps import chart, helm, kubeconform, render, system
 
 
 @dataclass
@@ -15,6 +15,10 @@ class SmokeContext:
     render_dir: Path
     release_name: str
     namespace: str
+    kubeconform_bin: str
+    kubeconform_kubernetes_version: str
+    kubeconform_schema_location: str
+    kubeconform_skip_kinds: str
 
     @property
     def example_values(self) -> Path:
@@ -27,6 +31,24 @@ class SmokeContext:
     @property
     def invalid_list_contract_values(self) -> Path:
         return self.repo_root / "tests" / "smokes" / "fixtures" / "invalid-list-contract.values.yaml"
+
+
+def render_example(context: SmokeContext, output_name: str) -> tuple[Path, list[dict]]:
+    helm.lint(
+        context.chart_dir,
+        values_file=context.example_values,
+        workdir=context.workdir,
+    )
+    output_path = context.render_dir / output_name
+    helm.template(
+        context.chart_dir,
+        release_name=context.release_name,
+        namespace=context.namespace,
+        values_file=context.example_values,
+        output_path=output_path,
+        workdir=context.workdir,
+    )
+    return output_path, render.load_documents(output_path)
 
 
 def check_default_empty(context: SmokeContext) -> None:
@@ -117,22 +139,7 @@ def check_rendering_contract(context: SmokeContext) -> None:
 
 
 def check_example_render(context: SmokeContext) -> None:
-    helm.lint(
-        context.chart_dir,
-        values_file=context.example_values,
-        workdir=context.workdir,
-    )
-    output_path = context.render_dir / "example-render.yaml"
-    helm.template(
-        context.chart_dir,
-        release_name=context.release_name,
-        namespace=context.namespace,
-        values_file=context.example_values,
-        output_path=output_path,
-        workdir=context.workdir,
-    )
-
-    documents = render.load_documents(output_path)
+    _, documents = render_example(context, "example-render.yaml")
     render.assert_doc_count(documents, 5)
     render.assert_kinds(
         documents,
@@ -168,11 +175,34 @@ def check_example_render(context: SmokeContext) -> None:
     render.assert_path(jobs_env, "spec.destination.create", True)
 
 
+def check_example_kubeconform(context: SmokeContext) -> None:
+    output_path, documents = render_example(context, "example-kubeconform.yaml")
+    render.assert_doc_count(documents, 5)
+
+    payload = kubeconform.validate(
+        manifest_path=output_path,
+        kube_version=context.kubeconform_kubernetes_version,
+        kubeconform_bin=context.kubeconform_bin,
+        schema_location=context.kubeconform_schema_location,
+        skip_kinds=context.kubeconform_skip_kinds,
+    )
+    summary = payload.get("summary", {})
+    valid = summary.get("valid", 0)
+    skipped = summary.get("skipped", 0)
+    expected = len(documents)
+    if valid != expected or skipped != 0:
+        raise system.TestFailure(
+            "kubeconform summary did not validate every rendered example resource: "
+            f"valid={valid}, skipped={skipped}, expected={expected}"
+        )
+
+
 SCENARIOS: list[tuple[str, Callable[[SmokeContext], None]]] = [
     ("default-empty", check_default_empty),
     ("schema-invalid-list-contract", check_schema_invalid_list_contract),
     ("rendering-contract", check_rendering_contract),
     ("example-render", check_example_render),
+    ("example-kubeconform", check_example_kubeconform),
 ]
 
 
@@ -193,6 +223,10 @@ def run_smoke_suite(args) -> int:
         render_dir=workdir / "rendered",
         release_name=args.release_name,
         namespace=args.namespace,
+        kubeconform_bin=args.kubeconform_bin,
+        kubeconform_kubernetes_version=args.kubeconform_kubernetes_version,
+        kubeconform_schema_location=args.kubeconform_schema_location,
+        kubeconform_skip_kinds=args.kubeconform_skip_kinds,
     )
     context.render_dir.mkdir(parents=True, exist_ok=True)
 

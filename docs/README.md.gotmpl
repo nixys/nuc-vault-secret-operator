@@ -71,4 +71,5 @@ helm template nuc-vault-secret-operator . -f values.yaml.example
 helm unittest -f 'tests/units/*_test.yaml' .
 sh tests/units/backward_compatibility_test.sh
 python3 tests/smokes/run/smoke.py
+make test-smoke-fast
 ```

@@ -33,11 +33,11 @@ test-compat: ## Run backward compatibility checks against previous tags
 	sh tests/units/backward_compatibility_test.sh
 
 .PHONY: test-smoke
-test-smoke: ## Run all smoke scenarios; append SMOKE_ARGS='--scenario example-render'
+test-smoke: ## Run all smoke scenarios, including kubeconform; append SMOKE_ARGS='--scenario example-kubeconform'
 	python3 tests/smokes/run/smoke.py $(SMOKE_ARGS)
 
 .PHONY: test-smoke-fast
-test-smoke-fast: ## Run smoke scenarios without extra tooling
+test-smoke-fast: ## Run smoke scenarios that do not require kubeconform
 	python3 tests/smokes/run/smoke.py \
 		--scenario default-empty \
 		--scenario schema-invalid-list-contract \

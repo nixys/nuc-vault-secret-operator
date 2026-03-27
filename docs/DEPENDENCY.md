@@ -20,6 +20,7 @@ The repository is designed around a small set of entry points:
 | `helm-unittest` | chart unit test plugin | `make test-unit` |
 | `python3` | smoke-test runner | `make test-smoke`, `make test-smoke-fast` |
 | `PyYAML` | smoke-test Python dependency | `make test-smoke`, `make test-smoke-fast` |
+| `kubeconform` | local schema validation for example smoke coverage | `make test-smoke` |
 | `pre-commit` | local git hook manager for auto-regenerating `README.md` on commit | documentation workflow |
 | `helm-docs` | README values-table generator | `make docs`, pre-commit hook |
 | `docker` | `kind` runtime and fallback runtime for `helm-docs` wrapper | `make test-e2e`, optional `make docs` |
@@ -32,6 +33,7 @@ If you want local behavior close to the repository defaults, use these versions:
 
 - `kindest/node`: `v1.35.0` in `tests/e2e/test-e2e.sh`
 - `VSO_VERSION`: `0.10.0` in `tests/e2e/test-e2e.sh`
+- `kubeconform` target Kubernetes version: `1.35.0` in `tests/smokes/helpers/argparser.py`
 
 The chart itself is not tightly pinned to one local Helm binary version.
 
@@ -42,6 +44,7 @@ For macOS with Homebrew, the shortest local setup is:
 ```bash
 brew install git helm kubectl kind pre-commit python
 brew install norwoodj/tap/helm-docs
+brew install kubeconform
 pip3 install -r tests/smokes/requirements.txt
 helm plugin install https://github.com/helm-unittest/helm-unittest.git
 ```
@@ -61,6 +64,15 @@ sudo apt-get install -y \
   gnupg \
   python3 \
   python3-pip
+```
+
+Install `kubeconform` from the official release archive:
+
+```bash
+curl -LO https://github.com/yannh/kubeconform/releases/download/v0.6.4/kubeconform-linux-amd64.tar.gz
+tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
+sudo mv kubeconform /usr/local/bin/kubeconform
+rm -f kubeconform-linux-amd64.tar.gz
 ```
 
 Install Helm from the official Helm apt repository:
@@ -147,6 +159,7 @@ Use these commands to verify that the local toolchain is complete:
 ```bash
 git --version
 helm version
+kubeconform -v
 kubectl version --client
 kind version
 docker version

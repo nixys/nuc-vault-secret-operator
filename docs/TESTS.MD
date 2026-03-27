@@ -162,11 +162,15 @@ tests/smokes/
 │   └── rendering-contract.values.yaml
 ├── run/
 │   └── smoke.py
+├── schemas/
+│   ├── vaultauth-secrets.hashicorp.com-v1beta1.json
+│   └── vaultstaticsecret-secrets.hashicorp.com-v1beta1.json
 ├── scenarios/
 │   └── smoke.py
 ├── steps/
 │   ├── chart.py
 │   ├── helm.py
+│   ├── kubeconform.py
 │   ├── render.py
 │   └── system.py
 └── requirements.txt
@@ -192,10 +196,14 @@ The smoke suite currently covers:
 4. `example-render`
    Renders `values.yaml.example` and verifies that multiple `VaultAuth` and `VaultStaticSecret` resources are produced from the example configuration.
 
+5. `example-kubeconform`
+   Renders `values.yaml.example` and validates all rendered example resources with `kubeconform` against local smoke-level schemas for the Vault Secrets Operator CRDs.
+
 ## Prerequisites
 
 - `python3`
 - `helm`
+- `kubeconform`
 - `PyYAML`
 
 Install Python dependency:
@@ -210,3 +218,5 @@ The smoke runner does not execute Helm directly in the repository root.
 It stages a temporary copy of the chart files needed for rendering, runs Helm commands inside that staged directory, and then performs focused assertions against the produced manifests.
 
 This keeps smoke execution isolated from unrelated local files and makes it easier to validate the chart as a self-contained package.
+
+The `example-kubeconform` scenario uses the local schemas under `tests/smokes/schemas/` so it can validate custom resources without relying on outbound network access.

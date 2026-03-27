@@ -33,8 +33,6 @@ def validate(
         "-kubernetes-version",
         kube_version,
         "-schema-location",
-        "default",
-        "-schema-location",
         schema_location,
     ]
     if skip_kinds:
@@ -63,4 +61,3 @@ def validate(
         )
 
     return payload
-
