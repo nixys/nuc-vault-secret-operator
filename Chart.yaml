@@ -3,7 +3,7 @@ apiVersion: v2
 name: nuc-vault-secret-operator
 description: Helm chart for Vault Secret Operator resources
 type: application
-version: 1.0.0-rc9
+version: 1.0.0-rc10
 appVersion: "1.16.0"
 icon: https://registry.nixys.ru/logo.png
 home: https://github.com/nixys/nuc-istio
