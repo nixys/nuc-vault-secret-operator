@@ -3,7 +3,7 @@ apiVersion: v2
 name: nuc-vault-secret-operator
 description: Helm chart for Vault Secret Operator resources
 type: application
-version: 1.0.0-rc12
+version: 1.0.0
 appVersion: "1.16.0"
 icon: https://registry.nixys.ru/logo.png
 home: https://github.com/nixys/nuc-vault-secret-operator
@@ -22,7 +22,7 @@ maintainers:
     email: v.vorobyov@nixys.ru
 annotations:
   artifacthub.io/category: integration-delivery
-  artifacthub.io/prerelease: "true"
+  artifacthub.io/prerelease: "false"
   artifacthub.io/license: Apache License 2.0
   artifacthub.io/links:  |
     - name: Home

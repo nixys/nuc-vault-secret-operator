@@ -11,18 +11,15 @@ The chart does not install Vault Secret Operator CRDs or the operator itself. It
 Add the Nixys chart repository:
 
 ```bash
-helm repo add nixys https://registry.nixys.io/chartrepo/public
-# or
-helm repo add nixys https://registry.nixys.ru/chartrepo/public
+helm repo add nixys https://registry.nixys.io/nuc
 ```
 
 Install the chart:
 
 ```bash
-helm install nuc-vault-secret-operator . \
-  --namespace secrets-system \
-  --create-namespace \
-  -f values.yaml.example
+helm install nuc-vault-secret-operator nixys/nuc-vault-secret-operator \
+  --namespace vault-secret-operator \
+  --create-namespace
 ```
 
 Install the local README generator hook:
