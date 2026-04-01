@@ -3,7 +3,7 @@ apiVersion: v2
 name: nuc-vault-secret-operator
 description: Helm chart for Vault Secret Operator resources
 type: application
-version: 1.0.2
+version: 1.0.3
 appVersion: "1.16.0"
 icon: https://registry.nixys.ru/logo.png
 home: https://github.com/nixys/nuc-vault-secret-operator
@@ -32,7 +32,8 @@ annotations:
     - name: Core Helm Chart
       url: https://github.com/nixys/nxs-universal-chart
   artifacthub.io/changes: |
-    - Fix: Change OCI URL
+    - kind: fixed
+      description: Change OCI URL
   artifacthub.io/recommendations: |
     - url: https://nixys.io
     - url: https://github.com/nixys/nuc-vault-secret-operator
