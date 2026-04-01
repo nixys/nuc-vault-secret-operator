@@ -8,16 +8,10 @@ The chart does not install Vault Secret Operator CRDs or the operator itself. It
 
 ## Quick Start
 
-Add the Nixys chart repository:
-
-```bash
-helm repo add nixys https://registry.nixys.io/nuc
-```
-
 Install the chart:
 
 ```bash
-helm install nuc-vault-secret-operator nixys/nuc-vault-secret-operator \
+helm install nuc-vault-secret-operator oci://registry.nixys.ru/nuc/nuc-vault-secret-operator \
   --namespace vault-secret-operator \
   --create-namespace
 ```
