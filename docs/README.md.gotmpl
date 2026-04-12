@@ -51,6 +51,8 @@ The chart exposes one keyed map per supported resource kind:
 
 Each map follows the same generic contract used by dependency charts for `nxs-universal-chart`: the key becomes `metadata.name`, while `namespace`, `labels`, `annotations`, `apiVersion`, `spec`, and `status` remain configurable per resource. `VaultAuth` and `VaultStaticSecret` additionally preserve the legacy shorthand fields and the deprecated singleton `vaultAuth` block for backward compatibility.
 
+For shorthand values, `vaultNamespace` maps to the upstream `spec.namespace` field because the top-level `namespace` key is reserved for `metadata.namespace`.
+
 Global controls:
 
 - `nameOverride`

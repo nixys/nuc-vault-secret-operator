@@ -106,6 +106,18 @@ tests:
           path: metadata.annotations.note
           value: external
       - equal:
+          path: spec.vaultConnectionRef
+          value: merged-connection
+      - equal:
+          path: spec.namespace
+          value: team-merged
+      - equal:
+          path: spec.allowedNamespaces[0]
+          value: apps
+      - equal:
+          path: spec.headers["x-auth-source"]
+          value: merged
+      - equal:
           path: spec.mount
           value: kubernetes_eks
       - equal:
@@ -170,13 +182,37 @@ tests:
           path: spec.vaultAuthRef
           value: merged-auth
       - equal:
+          path: spec.namespace
+          value: team-merged
+      - equal:
+          path: spec.version
+          value: 7
+      - equal:
+          path: spec.hmacSecretData
+          value: false
+      - equal:
           path: spec.destination.name
           value: app-secret
       - notExists:
           path: spec.destination.create
       - equal:
+          path: spec.destination.overwrite
+          value: true
+      - equal:
+          path: spec.destination.labels["synced-by"]
+          value: merged
+      - equal:
+          path: spec.destination.annotations.source
+          value: merged
+      - equal:
           path: spec.destination.type
           value: kubernetes.io/dockerconfigjson
+      - equal:
+          path: spec.destination.transformation.excludes[0]
+          value: password
+      - equal:
+          path: spec.syncConfig.instantUpdates
+          value: true
 
   - it: skips HCPAuth documents for null map entries
     values:

@@ -119,6 +119,13 @@
         "type": "string"
       }
     },
+    "stringArray": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/definitions/nonEmptyString"
+      }
+    },
     "freeFormObject": {
       "type": "object",
       "default": {},
@@ -211,17 +218,53 @@
         "apiVersion": {
           "type": "string"
         },
+        "vaultConnectionRef": {
+          "type": "string"
+        },
+        "vaultAuthGlobalRef": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "vaultNamespace": {
+          "type": "string"
+        },
+        "allowedNamespaces": {
+          "$ref": "#/definitions/stringArray"
+        },
         "method": {
           "type": "string"
         },
         "mount": {
           "type": "string"
         },
+        "params": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "headers": {
+          "$ref": "#/definitions/stringMap"
+        },
         "role": {
           "type": "string"
         },
         "serviceAccount": {
           "type": "string"
+        },
+        "kubernetes": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "appRole": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "jwt": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "aws": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "gcp": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "storageEncryption": {
+          "$ref": "#/definitions/freeFormObject"
         },
         "spec": {
           "$ref": "#/definitions/freeFormObject"
@@ -257,6 +300,9 @@
         "vaultAuthRef": {
           "type": "string"
         },
+        "vaultNamespace": {
+          "type": "string"
+        },
         "vaultType": {
           "type": "string"
         },
@@ -266,8 +312,15 @@
         "path": {
           "type": "string"
         },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
         "refreshAfter": {
           "type": "string"
+        },
+        "hmacSecretData": {
+          "type": "boolean"
         },
         "destSec": {
           "type": "string"
@@ -275,11 +328,29 @@
         "create": {
           "type": "boolean"
         },
+        "overwrite": {
+          "type": "boolean"
+        },
         "type": {
           "type": "string"
         },
         "destinationType": {
           "type": "string"
+        },
+        "destinationLabels": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "destinationAnnotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "transformation": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "destination": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "syncConfig": {
+          "$ref": "#/definitions/freeFormObject"
         },
         "restartTargets": {
           "type": "array",

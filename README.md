@@ -51,6 +51,8 @@ The chart exposes one keyed map per supported resource kind:
 
 Each map follows the same generic contract used by dependency charts for `nxs-universal-chart`: the key becomes `metadata.name`, while `namespace`, `labels`, `annotations`, `apiVersion`, `spec`, and `status` remain configurable per resource. `VaultAuth` and `VaultStaticSecret` additionally preserve the legacy shorthand fields and the deprecated singleton `vaultAuth` block for backward compatibility.
 
+For shorthand values, `vaultNamespace` maps to the upstream `spec.namespace` field because the top-level `namespace` key is reserved for `metadata.namespace`.
+
 Global controls:
 
 - `nameOverride`
@@ -112,16 +114,28 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 | vaultAuthGlobals.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultAuthGlobal resource. Defaults to the Helm release namespace. |
 | vaultAuthGlobals.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
 | vaultAuthGlobals.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
-| vaultAuths | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"secrets.hashicorp.com/v1beta1","labels":{},"method":"kubernetes","mount":"kubernetes_esxi","namespace":"documentation-placeholder","role":"app-role","serviceAccount":"default","spec":{}}}` | VaultAuth resources keyed by resource name. |
+| vaultAuths | object | `{"__helm_docs_example__":{"allowedNamespaces":[],"annotations":{},"apiVersion":"secrets.hashicorp.com/v1beta1","appRole":{},"aws":{},"gcp":{},"headers":{},"jwt":{},"kubernetes":{},"labels":{},"method":"kubernetes","mount":"kubernetes","namespace":"documentation-placeholder","params":{},"role":"app-role","serviceAccount":"default","spec":{},"storageEncryption":{},"vaultAuthGlobalRef":{},"vaultConnectionRef":"default","vaultNamespace":""}}` | VaultAuth resources keyed by resource name. |
+| vaultAuths.__helm_docs_example__.allowedNamespaces | list | `[]` | Namespaces allowed to reference this VaultAuth. |
 | vaultAuths.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
 | vaultAuths.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| vaultAuths.__helm_docs_example__.appRole | object | `{}` | Optional AppRole auth config rendered as `spec.appRole`. |
+| vaultAuths.__helm_docs_example__.aws | object | `{}` | Optional AWS auth config rendered as `spec.aws`. |
+| vaultAuths.__helm_docs_example__.gcp | object | `{}` | Optional GCP auth config rendered as `spec.gcp`. |
+| vaultAuths.__helm_docs_example__.headers | object | `{}` | Optional auth request headers rendered as `spec.headers`. |
+| vaultAuths.__helm_docs_example__.jwt | object | `{}` | Optional JWT auth config rendered as `spec.jwt`. |
+| vaultAuths.__helm_docs_example__.kubernetes | object | `{}` | Optional Kubernetes auth config rendered as `spec.kubernetes`. |
 | vaultAuths.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
 | vaultAuths.__helm_docs_example__.method | string | `"kubernetes"` | Vault auth method. |
-| vaultAuths.__helm_docs_example__.mount | string | `"kubernetes_esxi"` | Vault auth mount. |
+| vaultAuths.__helm_docs_example__.mount | string | `"kubernetes"` | Vault auth mount. |
 | vaultAuths.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultAuth resource. Defaults to the Helm release namespace. |
+| vaultAuths.__helm_docs_example__.params | object | `{}` | Optional auth request params rendered as `spec.params`. |
 | vaultAuths.__helm_docs_example__.role | string | `"app-role"` | Vault role. |
 | vaultAuths.__helm_docs_example__.serviceAccount | string | `"default"` | Kubernetes ServiceAccount used by VSO. |
 | vaultAuths.__helm_docs_example__.spec | object | `{}` | Optional raw spec rendered as-is. When set, shorthand fields above are ignored. |
+| vaultAuths.__helm_docs_example__.storageEncryption | object | `{}` | Optional storage encryption config rendered as `spec.storageEncryption`. |
+| vaultAuths.__helm_docs_example__.vaultAuthGlobalRef | object | `{}` | Optional VaultAuthGlobal reference block rendered as `spec.vaultAuthGlobalRef`. |
+| vaultAuths.__helm_docs_example__.vaultConnectionRef | string | `"default"` | VaultConnection reference. |
+| vaultAuths.__helm_docs_example__.vaultNamespace | string | `""` | Vault Enterprise namespace used for authentication. Rendered as `spec.namespace`. |
 | vaultConnections | object | {} | Generic VaultConnection resources keyed by resource name. |
 | vaultConnections.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
 | vaultConnections.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
@@ -143,22 +157,31 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 | vaultPKISecrets.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultPKISecret resource. Defaults to the Helm release namespace. |
 | vaultPKISecrets.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
 | vaultPKISecrets.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
-| vaultStaticSecrets | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"secrets.hashicorp.com/v1beta1","create":true,"destSec":"app-secret","destinationType":"","labels":{},"mount":"develop","namespace":"documentation-placeholder","path":"application/dev/envs","refreshAfter":"1m","restartTargets":[],"spec":{},"type":"Opaque","vaultAuthRef":"documentation-placeholder","vaultType":"kv-v2"}}` | VaultStaticSecret resources keyed by resource name. |
+| vaultStaticSecrets | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"secrets.hashicorp.com/v1beta1","create":true,"destSec":"app-secret","destination":{},"destinationAnnotations":{},"destinationLabels":{},"destinationType":"","hmacSecretData":true,"labels":{},"mount":"develop","namespace":"documentation-placeholder","overwrite":false,"path":"application/dev/envs","refreshAfter":"1m","restartTargets":[],"spec":{},"syncConfig":{},"transformation":{},"type":"Opaque","vaultAuthRef":"documentation-placeholder","vaultNamespace":"","vaultType":"kv-v2","version":1}}` | VaultStaticSecret resources keyed by resource name. |
 | vaultStaticSecrets.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
 | vaultStaticSecrets.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
 | vaultStaticSecrets.__helm_docs_example__.create | bool | `true` | Whether VSO should create the destination Secret. |
 | vaultStaticSecrets.__helm_docs_example__.destSec | string | `"app-secret"` | Destination Kubernetes Secret name. Defaults to the map key. |
+| vaultStaticSecrets.__helm_docs_example__.destination | object | `{}` | Optional full destination block rendered as `spec.destination`. |
+| vaultStaticSecrets.__helm_docs_example__.destinationAnnotations | object | `{}` | Optional annotations merged into `spec.destination.annotations`. |
+| vaultStaticSecrets.__helm_docs_example__.destinationLabels | object | `{}` | Optional labels merged into `spec.destination.labels`. |
 | vaultStaticSecrets.__helm_docs_example__.destinationType | string | `""` | Optional explicit destination Secret type. |
+| vaultStaticSecrets.__helm_docs_example__.hmacSecretData | bool | `true` | Whether VSO should compute HMAC for drift detection. Rendered as `spec.hmacSecretData`. |
 | vaultStaticSecrets.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
 | vaultStaticSecrets.__helm_docs_example__.mount | string | `"develop"` | Vault mount. |
 | vaultStaticSecrets.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultStaticSecret resource. Defaults to the Helm release namespace. |
+| vaultStaticSecrets.__helm_docs_example__.overwrite | bool | `false` | Whether VSO should overwrite the destination Secret when it already exists. |
 | vaultStaticSecrets.__helm_docs_example__.path | string | `"application/dev/envs"` | Vault path. |
 | vaultStaticSecrets.__helm_docs_example__.refreshAfter | string | `"1m"` | Secret refresh interval. |
 | vaultStaticSecrets.__helm_docs_example__.restartTargets | list | `[]` | Optional rollout restart targets. |
 | vaultStaticSecrets.__helm_docs_example__.spec | object | `{}` | Optional raw spec rendered as-is. When set, shorthand fields above are ignored. |
+| vaultStaticSecrets.__helm_docs_example__.syncConfig | object | `{}` | Optional sync configuration rendered as `spec.syncConfig`. |
+| vaultStaticSecrets.__helm_docs_example__.transformation | object | `{}` | Optional transformation rendered as `spec.destination.transformation`. |
 | vaultStaticSecrets.__helm_docs_example__.type | string | `"Opaque"` | Destination Kubernetes Secret type. Kept compatible with the previous chart format. |
 | vaultStaticSecrets.__helm_docs_example__.vaultAuthRef | string | `"documentation-placeholder"` | VaultAuth reference. Defaults to `global.project`, the sole `vaultAuths` key, legacy `vaultAuth.name`, or the generated chart fullname for legacy `vaultAuth`. |
+| vaultStaticSecrets.__helm_docs_example__.vaultNamespace | string | `""` | Vault Enterprise namespace used for the secret engine mount. Rendered as `spec.namespace`. |
 | vaultStaticSecrets.__helm_docs_example__.vaultType | string | `"kv-v2"` | Secret engine type for VSO. |
+| vaultStaticSecrets.__helm_docs_example__.version | int | `1` | Optional secret version. Rendered as `spec.version`. |
 
 ## Included Values Files
 

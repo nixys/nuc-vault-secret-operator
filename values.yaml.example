@@ -118,20 +118,49 @@ vaultAuths:
       component: auth
     annotations:
       note: app
+    vaultConnectionRef: primary-vault
+    vaultAuthGlobalRef:
+      name: shared-kubernetes-auth
+      allowDefault: true
+    vaultNamespace: team-a
+    allowedNamespaces:
+      - app
+      - payments
     method: kubernetes
     mount: kubernetes_vsphere
-    role: backend_services_example
-    serviceAccount: app-sa
+    params:
+      audience: vault
+    headers:
+      x-vault-auth: app
+    kubernetes:
+      role: backend_services_example
+      serviceAccount: app-sa
+      audiences:
+        - vault
+      tokenExpirationSeconds: 900
   jobs-auth:
     namespace: secrets-system
     labels:
       component: auth
     annotations:
       note: jobs
-    method: kubernetes
-    mount: kubernetes_jobs
-    role: batch_jobs_example
-    serviceAccount: jobs-sa
+    vaultConnectionRef: dr-vault
+    vaultNamespace: team-b
+    allowedNamespaces:
+      - jobs
+    method: jwt
+    mount: jwt
+    headers:
+      x-vault-auth: jobs
+    jwt:
+      role: batch_jobs_example
+      secretRef: jobs-jwt
+      audiences:
+        - vault
+      tokenExpirationSeconds: 1200
+    storageEncryption:
+      keyName: jobs-auth-cache
+      mount: transit
 
 vaultAuthGlobals:
   shared-kubernetes-auth:
@@ -262,12 +291,29 @@ vaultStaticSecrets:
     annotations:
       note: config
     vaultAuthRef: app-auth
+    vaultNamespace: team-a
     mount: kv-apps
     path: app/dev/config
+    version: 3
     refreshAfter: 10s
+    hmacSecretData: true
     destSec: app-config-secret
     create: true
+    overwrite: true
     destinationType: Opaque
+    destinationLabels:
+      synced-by: vso
+    destinationAnnotations:
+      secret-source: vault
+    transformation:
+      excludes:
+        - password
+      templates:
+        config.json:
+          text: |
+            {"username":"{{ .username }}"}
+    syncConfig:
+      instantUpdates: true
     restartTargets:
       - app
       - kind: StatefulSet
@@ -279,9 +325,12 @@ vaultStaticSecrets:
     annotations:
       note: jobs
     vaultAuthRef: jobs-auth
+    vaultNamespace: team-b
     mount: kv-jobs
     path: jobs/dev/env
+    version: 1
     refreshAfter: 45s
     destSec: jobs-env-secret
     create: false
     type: kubernetes.io/basic-auth
+    hmacSecretData: false

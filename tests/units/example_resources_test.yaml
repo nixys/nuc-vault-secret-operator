@@ -225,16 +225,57 @@ tests:
     template: templates/vaultauth.yaml
     documentSelector:
       path: metadata.name
+      value: app-auth
+    asserts:
+      - isKind:
+          of: VaultAuth
+      - equal:
+          path: spec.vaultConnectionRef
+          value: primary-vault
+      - equal:
+          path: spec.vaultAuthGlobalRef.name
+          value: shared-kubernetes-auth
+      - equal:
+          path: spec.namespace
+          value: team-a
+      - equal:
+          path: spec.allowedNamespaces[1]
+          value: payments
+      - equal:
+          path: spec.headers["x-vault-auth"]
+          value: app
+      - equal:
+          path: spec.mount
+          value: kubernetes_vsphere
+      - equal:
+          path: spec.kubernetes.serviceAccount
+          value: app-sa
+      - equal:
+          path: spec.kubernetes.tokenExpirationSeconds
+          value: 900
+
+  - it: renders VaultAuth jwt shorthand fields
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultauth.yaml
+    documentSelector:
+      path: metadata.name
       value: jobs-auth
     asserts:
       - isKind:
           of: VaultAuth
       - equal:
-          path: spec.mount
-          value: kubernetes_jobs
+          path: spec.method
+          value: jwt
       - equal:
-          path: spec.kubernetes.serviceAccount
-          value: jobs-sa
+          path: spec.vaultConnectionRef
+          value: dr-vault
+      - equal:
+          path: spec.jwt.secretRef
+          value: jobs-jwt
+      - equal:
+          path: spec.storageEncryption.keyName
+          value: jobs-auth-cache
 
   - it: renders the VaultAuthGlobal examples from the keyed map
     values:
@@ -306,8 +347,32 @@ tests:
       - isKind:
           of: VaultStaticSecret
       - equal:
+          path: spec.namespace
+          value: team-a
+      - equal:
+          path: spec.version
+          value: 3
+      - equal:
+          path: spec.hmacSecretData
+          value: true
+      - equal:
           path: spec.destination.name
           value: app-config-secret
+      - equal:
+          path: spec.destination.overwrite
+          value: true
+      - equal:
+          path: spec.destination.labels["synced-by"]
+          value: vso
+      - equal:
+          path: spec.destination.annotations["secret-source"]
+          value: vault
+      - equal:
+          path: spec.destination.transformation.excludes[0]
+          value: password
+      - equal:
+          path: spec.syncConfig.instantUpdates
+          value: true
       - equal:
           path: spec.rolloutRestartTargets[1].kind
           value: StatefulSet
@@ -322,6 +387,15 @@ tests:
     asserts:
       - isKind:
           of: VaultStaticSecret
+      - equal:
+          path: spec.namespace
+          value: team-b
+      - equal:
+          path: spec.version
+          value: 1
+      - equal:
+          path: spec.hmacSecretData
+          value: false
       - equal:
           path: spec.destination.type
           value: kubernetes.io/basic-auth

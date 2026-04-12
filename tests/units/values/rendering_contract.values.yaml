@@ -30,6 +30,12 @@ hcpAuths:
 
 vaultAuths:
   merged-auth:
+    vaultConnectionRef: merged-connection
+    vaultNamespace: team-merged
+    allowedNamespaces:
+      - apps
+    headers:
+      x-auth-source: merged
     labels:
       component: auth
       tier: control
@@ -56,9 +62,22 @@ vaultStaticSecrets:
       component: secret
     annotations:
       note: external-secret
+    vaultNamespace: team-merged
     path: app/dev/env
     mount: shared
+    version: 7
     refreshAfter: 15s
+    hmacSecretData: false
     destSec: app-secret
     create: false
+    overwrite: true
     type: kubernetes.io/dockerconfigjson
+    destinationLabels:
+      synced-by: merged
+    destinationAnnotations:
+      source: merged
+    transformation:
+      excludes:
+        - password
+    syncConfig:
+      instantUpdates: true
