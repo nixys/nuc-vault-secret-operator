@@ -1,5 +1,26 @@
+hcpAuths:
+  nullable-hcp-auth: null
+
+hcpVaultSecretsApps:
+  nullable-hcp-app: null
+
+secretTransformations:
+  nullable-transformation: null
+
 vaultAuths:
   nullable-auth: null
+
+vaultAuthGlobals:
+  nullable-auth-global: null
+
+vaultConnections:
+  nullable-connection: null
+
+vaultDynamicSecrets:
+  nullable-dynamic-secret: null
+
+vaultPKISecrets:
+  nullable-pki-secret: null
 
 vaultStaticSecrets:
   nullable-secret: null

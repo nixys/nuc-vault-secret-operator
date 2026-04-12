@@ -4,7 +4,7 @@
 
 Helm chart for rendering HashiCorp Vault Secret Operator resources from declarative values.
 
-The chart does not install Vault Secret Operator CRDs or the operator itself. It renders `VaultAuth` and `VaultStaticSecret` resources expected to be supported by the target cluster.
+The chart does not install Vault Secret Operator CRDs or the operator itself. It renders the supported Vault Secrets Operator resources expected to be available in the target cluster.
 
 ## Quick Start
 
@@ -25,12 +25,31 @@ pre-commit install-hooks
 
 ## Supported Resources
 
+- `HCPAuth`
+- `HCPVaultSecretsApp`
+- `SecretTransformation`
 - `VaultAuth`
+- `VaultAuthGlobal`
+- `VaultConnection`
+- `VaultDynamicSecret`
+- `VaultPKISecret`
 - `VaultStaticSecret`
 
 ## Values Model
 
-The chart exposes a `vaultAuths` map keyed by resource name, a backward-compatible legacy `vaultAuth` object, and a `vaultStaticSecrets` map keyed by resource name.
+The chart exposes one keyed map per supported resource kind:
+
+- `hcpAuths`
+- `hcpVaultSecretsApps`
+- `secretTransformations`
+- `vaultAuths`
+- `vaultAuthGlobals`
+- `vaultConnections`
+- `vaultDynamicSecrets`
+- `vaultPKISecrets`
+- `vaultStaticSecrets`
+
+Each map follows the same generic contract used by dependency charts for `nxs-universal-chart`: the key becomes `metadata.name`, while `namespace`, `labels`, `annotations`, `apiVersion`, `spec`, and `status` remain configurable per resource. `VaultAuth` and `VaultStaticSecret` additionally preserve the legacy shorthand fields and the deprecated singleton `vaultAuth` block for backward compatibility.
 
 Global controls:
 
@@ -52,7 +71,7 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 ## Included Values Files
 
 - [values.yaml](values.yaml): minimal defaults that render no resources.
-- [values.yaml.example](values.yaml.example): complete example covering both supported resource types.
+- [values.yaml.example](values.yaml.example): complete example covering every supported resource type, including multiple resources per map.
 
 ## Testing
 

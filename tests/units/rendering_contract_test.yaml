@@ -1,14 +1,28 @@
 suite: rendering contract
 templates:
+  - templates/hcpauth.yaml
   - templates/vaultauth.yaml
+  - templates/vaultconnection.yaml
   - templates/vaultstaticsecret.yaml
 release:
   name: unit-test
   namespace: unit-namespace
 
 tests:
+  - it: renders no HCPAuth documents by default
+    template: templates/hcpauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
   - it: renders no VaultAuth documents by default
     template: templates/vaultauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders no VaultConnection documents by default
+    template: templates/vaultconnection.yaml
     asserts:
       - hasDocuments:
           count: 0
@@ -18,6 +32,44 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: applies helper defaults and overrides for generic resources
+    values:
+      - values/rendering_contract.values.yaml
+    template: templates/hcpauth.yaml
+    documentSelector:
+      path: metadata.name
+      value: merged-hcp-auth
+    asserts:
+      - isKind:
+          of: HCPAuth
+      - equal:
+          path: apiVersion
+          value: example.net/v1alpha1
+      - equal:
+          path: metadata.namespace
+          value: unit-namespace
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: vault-platform
+      - equal:
+          path: metadata.labels.platform
+          value: vso
+      - equal:
+          path: metadata.labels.component
+          value: hcp-auth
+      - equal:
+          path: metadata.labels.tier
+          value: control
+      - equal:
+          path: metadata.annotations.team
+          value: platform
+      - equal:
+          path: metadata.annotations.note
+          value: external-hcp
+      - equal:
+          path: spec.servicePrincipal.secretRef
+          value: hcp-sp
 
   - it: applies helper defaults and overrides for VaultAuth
     values:
@@ -31,7 +83,7 @@ tests:
           of: VaultAuth
       - equal:
           path: apiVersion
-          value: example.net/v1alpha1
+          value: example.net/v1alpha2
       - equal:
           path: metadata.namespace
           value: unit-namespace
@@ -60,22 +112,31 @@ tests:
           path: spec.kubernetes.role
           value: merged-role
 
-  - it: renders multiple VaultAuth documents from the keyed map and preserves sort order
-    set:
-      vaultAuths.beta-auth.role: beta-role
-      vaultAuths.alpha-auth.role: alpha-role
-    template: templates/vaultauth.yaml
-    asserts:
-      - hasDocuments:
-          count: 2
-
-  - it: skips VaultAuth documents for null map entries
+  - it: renders generic resources with merged metadata and default namespace
     values:
-      - values/null_resources.values.yaml
-    template: templates/vaultauth.yaml
+      - values/rendering_contract.values.yaml
+    template: templates/vaultconnection.yaml
+    documentSelector:
+      path: metadata.name
+      value: merged-connection
     asserts:
-      - hasDocuments:
-          count: 0
+      - isKind:
+          of: VaultConnection
+      - equal:
+          path: apiVersion
+          value: example.net/v1alpha3
+      - equal:
+          path: metadata.namespace
+          value: unit-namespace
+      - equal:
+          path: metadata.labels.component
+          value: connection
+      - equal:
+          path: metadata.annotations.note
+          value: external-connection
+      - equal:
+          path: spec.address
+          value: https://vault.example.net:8200
 
   - it: renders VaultStaticSecret with merged metadata and default namespace
     values:
@@ -89,7 +150,7 @@ tests:
           of: VaultStaticSecret
       - equal:
           path: apiVersion
-          value: example.net/v1alpha2
+          value: example.net/v1alpha4
       - equal:
           path: metadata.namespace
           value: unit-namespace
@@ -116,6 +177,22 @@ tests:
       - equal:
           path: spec.destination.type
           value: kubernetes.io/dockerconfigjson
+
+  - it: skips HCPAuth documents for null map entries
+    values:
+      - values/null_resources.values.yaml
+    template: templates/hcpauth.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: skips VaultConnection documents for null map entries
+    values:
+      - values/null_resources.values.yaml
+    template: templates/vaultconnection.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
 
   - it: skips VaultStaticSecret documents for null map entries
     values:

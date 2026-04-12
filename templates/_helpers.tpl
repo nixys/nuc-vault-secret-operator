@@ -114,6 +114,41 @@ metadata:
 {{ include "nuc-vault-secret-operator.resourceAnnotations" (dict "root" $root "item" $item) | nindent 4 }}
 {{- end -}}
 
+{{- define "nuc-vault-secret-operator.renderGenericResource" -}}
+{{- $root := .root -}}
+{{- $name := .name -}}
+{{- $item := .item | default dict -}}
+{{- $tplContext := include "nuc-vault-secret-operator.tplContext" $root | fromYaml -}}
+---
+apiVersion: {{ default .defaultApiVersion $item.apiVersion }}
+kind: {{ .kind }}
+{{ include "nuc-vault-secret-operator.renderMetadata" (dict "root" $root "item" $item "name" $name) }}
+{{- with $item.spec }}
+spec:
+{{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" . "context" $tplContext) | nindent 2 }}
+{{- end }}
+{{- with $item.status }}
+status:
+{{ include "nuc-vault-secret-operator.tplvalues.render" (dict "value" . "context" $tplContext) | nindent 2 }}
+{{- end }}
+{{- end -}}
+
+{{- define "nuc-vault-secret-operator.renderGenericResources" -}}
+{{- $collection := .collection | default dict -}}
+{{- range $name := keys $collection | sortAlpha }}
+{{- $item := get $collection $name -}}
+{{- if and (ne $name "__helm_docs_example__") $item }}
+{{ include "nuc-vault-secret-operator.renderGenericResource" (dict
+  "root" $.root
+  "name" $name
+  "item" $item
+  "kind" $.kind
+  "defaultApiVersion" $.defaultApiVersion
+) }}
+{{- end }}
+{{- end }}
+{{- end -}}
+
 {{- define "nuc-vault-secret-operator.renderVaultAuthSpec" -}}
 {{- $root := .root -}}
 {{- $item := .item | default dict -}}

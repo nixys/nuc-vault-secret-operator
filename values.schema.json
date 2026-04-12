@@ -33,13 +33,46 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "hcpAuth": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "hcpVaultSecretsApp": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "secretTransformation": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
         "vaultAuth": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "vaultAuthGlobal": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "vaultConnection": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "vaultDynamicSecret": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "vaultPKISecret": {
           "$ref": "#/definitions/nonEmptyString"
         },
         "vaultStaticSecret": {
           "$ref": "#/definitions/nonEmptyString"
         }
       }
+    },
+    "hcpAuths": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of HCPAuth resources keyed by resource name."
+    },
+    "hcpVaultSecretsApps": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of HCPVaultSecretsApp resources keyed by resource name."
+    },
+    "secretTransformations": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of SecretTransformation resources keyed by resource name."
     },
     "vaultAuth": {
       "$ref": "#/definitions/vaultAuth",
@@ -48,6 +81,22 @@
     "vaultAuths": {
       "$ref": "#/definitions/vaultAuthMap",
       "description": "Map of VaultAuth resources keyed by resource name."
+    },
+    "vaultAuthGlobals": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of VaultAuthGlobal resources keyed by resource name."
+    },
+    "vaultConnections": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of VaultConnection resources keyed by resource name."
+    },
+    "vaultDynamicSecrets": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of VaultDynamicSecret resources keyed by resource name."
+    },
+    "vaultPKISecrets": {
+      "$ref": "#/definitions/resourceMap",
+      "description": "Map of VaultPKISecret resources keyed by resource name."
     },
     "vaultStaticSecrets": {
       "$ref": "#/definitions/vaultStaticSecretMap",
@@ -74,6 +123,50 @@
       "type": "object",
       "default": {},
       "additionalProperties": true
+    },
+    "resourceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "labels": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "apiVersion": {
+          "$ref": "#/definitions/nonEmptyString"
+        },
+        "spec": {
+          "$ref": "#/definitions/freeFormObject"
+        },
+        "status": {
+          "$ref": "#/definitions/freeFormObject"
+        }
+      }
+    },
+    "nullableResourceItem": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/resourceItem"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resourceMap": {
+      "type": "object",
+      "default": {},
+      "propertyNames": {
+        "$ref": "#/definitions/nonEmptyString"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/nullableResourceItem"
+      }
     },
     "rolloutRestartTarget": {
       "oneOf": [

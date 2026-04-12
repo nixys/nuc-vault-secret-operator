@@ -10,7 +10,23 @@ commonAnnotations:
   note: common
 
 apiVersions:
-  vaultAuth: example.net/v1alpha1
+  hcpAuth: example.net/v1alpha1
+  vaultAuth: example.net/v1alpha2
+  vaultConnection: example.net/v1alpha3
+  vaultStaticSecret: example.net/v1alpha4
+
+hcpAuths:
+  merged-hcp-auth:
+    labels:
+      component: hcp-auth
+      tier: control
+    annotations:
+      note: external-hcp
+    spec:
+      organizationID: org-demo
+      projectID: project-demo
+      servicePrincipal:
+        secretRef: hcp-sp
 
 vaultAuths:
   merged-auth:
@@ -23,9 +39,19 @@ vaultAuths:
     role: merged-role
     serviceAccount: merged-sa
 
+vaultConnections:
+  merged-connection:
+    labels:
+      component: connection
+    annotations:
+      note: external-connection
+    spec:
+      address: https://vault.example.net:8200
+      timeout: 15s
+
 vaultStaticSecrets:
   merged-secret:
-    apiVersion: example.net/v1alpha2
+    apiVersion: example.net/v1alpha4
     labels:
       component: secret
     annotations:

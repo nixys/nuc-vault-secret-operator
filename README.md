@@ -4,7 +4,7 @@
 
 Helm chart for rendering HashiCorp Vault Secret Operator resources from declarative values.
 
-The chart does not install Vault Secret Operator CRDs or the operator itself. It renders `VaultAuth` and `VaultStaticSecret` resources expected to be supported by the target cluster.
+The chart does not install Vault Secret Operator CRDs or the operator itself. It renders the supported Vault Secrets Operator resources expected to be available in the target cluster.
 
 ## Quick Start
 
@@ -25,12 +25,31 @@ pre-commit install-hooks
 
 ## Supported Resources
 
+- `HCPAuth`
+- `HCPVaultSecretsApp`
+- `SecretTransformation`
 - `VaultAuth`
+- `VaultAuthGlobal`
+- `VaultConnection`
+- `VaultDynamicSecret`
+- `VaultPKISecret`
 - `VaultStaticSecret`
 
 ## Values Model
 
-The chart exposes a `vaultAuths` map keyed by resource name, a backward-compatible legacy `vaultAuth` object, and a `vaultStaticSecrets` map keyed by resource name.
+The chart exposes one keyed map per supported resource kind:
+
+- `hcpAuths`
+- `hcpVaultSecretsApps`
+- `secretTransformations`
+- `vaultAuths`
+- `vaultAuthGlobals`
+- `vaultConnections`
+- `vaultDynamicSecrets`
+- `vaultPKISecrets`
+- `vaultStaticSecrets`
+
+Each map follows the same generic contract used by dependency charts for `nxs-universal-chart`: the key becomes `metadata.name`, while `namespace`, `labels`, `annotations`, `apiVersion`, `spec`, and `status` remain configurable per resource. `VaultAuth` and `VaultStaticSecret` additionally preserve the legacy shorthand fields and the deprecated singleton `vaultAuth` block for backward compatibility.
 
 Global controls:
 
@@ -49,15 +68,50 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| apiVersions.hcpAuth | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for HCPAuth resources. |
+| apiVersions.hcpVaultSecretsApp | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for HCPVaultSecretsApp resources. |
+| apiVersions.secretTransformation | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for SecretTransformation resources. |
 | apiVersions.vaultAuth | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for VaultAuth resources. |
+| apiVersions.vaultAuthGlobal | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for VaultAuthGlobal resources. |
+| apiVersions.vaultConnection | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for VaultConnection resources. |
+| apiVersions.vaultDynamicSecret | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for VaultDynamicSecret resources. |
+| apiVersions.vaultPKISecret | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for VaultPKISecret resources. |
 | apiVersions.vaultStaticSecret | string | `"secrets.hashicorp.com/v1beta1"` | Default apiVersion for VaultStaticSecret resources. |
 | commonAnnotations | object | `{}` | Extra annotations applied to every rendered resource in addition to Helm hook annotations. |
 | commonLabels | object | `{}` | Extra labels applied to every rendered resource. |
 | enabled | bool | `true` |  |
 | global | object | `{}` | Arbitrary global values available to tpl-rendered strings. |
+| hcpAuths | object | {} | Generic HCPAuth resources keyed by resource name. |
+| hcpAuths.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| hcpAuths.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| hcpAuths.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| hcpAuths.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the HCPAuth resource. Defaults to the Helm release namespace. |
+| hcpAuths.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| hcpAuths.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
+| hcpVaultSecretsApps | object | {} | Generic HCPVaultSecretsApp resources keyed by resource name. |
+| hcpVaultSecretsApps.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| hcpVaultSecretsApps.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| hcpVaultSecretsApps.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| hcpVaultSecretsApps.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the HCPVaultSecretsApp resource. Defaults to the Helm release namespace. |
+| hcpVaultSecretsApps.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| hcpVaultSecretsApps.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
 | nameOverride | string | `""` | Override the generated base name if needed. |
 | releasePrefix | string | `""` | Optional release prefix used for generated names. |
+| secretTransformations | object | {} | Generic SecretTransformation resources keyed by resource name. |
+| secretTransformations.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| secretTransformations.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| secretTransformations.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| secretTransformations.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the SecretTransformation resource. Defaults to the Helm release namespace. |
+| secretTransformations.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| secretTransformations.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
 | vaultAuth | object | {} | Deprecated single VaultAuth resource configuration kept for backward compatibility. |
+| vaultAuthGlobals | object | {} | Generic VaultAuthGlobal resources keyed by resource name. |
+| vaultAuthGlobals.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| vaultAuthGlobals.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| vaultAuthGlobals.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| vaultAuthGlobals.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultAuthGlobal resource. Defaults to the Helm release namespace. |
+| vaultAuthGlobals.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| vaultAuthGlobals.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
 | vaultAuths | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"secrets.hashicorp.com/v1beta1","labels":{},"method":"kubernetes","mount":"kubernetes_esxi","namespace":"documentation-placeholder","role":"app-role","serviceAccount":"default","spec":{}}}` | VaultAuth resources keyed by resource name. |
 | vaultAuths.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
 | vaultAuths.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
@@ -68,6 +122,27 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 | vaultAuths.__helm_docs_example__.role | string | `"app-role"` | Vault role. |
 | vaultAuths.__helm_docs_example__.serviceAccount | string | `"default"` | Kubernetes ServiceAccount used by VSO. |
 | vaultAuths.__helm_docs_example__.spec | object | `{}` | Optional raw spec rendered as-is. When set, shorthand fields above are ignored. |
+| vaultConnections | object | {} | Generic VaultConnection resources keyed by resource name. |
+| vaultConnections.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| vaultConnections.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| vaultConnections.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| vaultConnections.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultConnection resource. Defaults to the Helm release namespace. |
+| vaultConnections.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| vaultConnections.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
+| vaultDynamicSecrets | object | {} | Generic VaultDynamicSecret resources keyed by resource name. |
+| vaultDynamicSecrets.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| vaultDynamicSecrets.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| vaultDynamicSecrets.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| vaultDynamicSecrets.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultDynamicSecret resource. Defaults to the Helm release namespace. |
+| vaultDynamicSecrets.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| vaultDynamicSecrets.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
+| vaultPKISecrets | object | {} | Generic VaultPKISecret resources keyed by resource name. |
+| vaultPKISecrets.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
+| vaultPKISecrets.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
+| vaultPKISecrets.__helm_docs_example__.labels | object | `{}` | Resource-specific labels. |
+| vaultPKISecrets.__helm_docs_example__.namespace | string | `"documentation-placeholder"` | Namespace for the VaultPKISecret resource. Defaults to the Helm release namespace. |
+| vaultPKISecrets.__helm_docs_example__.spec | object | `{}` | Resource spec rendered as-is. |
+| vaultPKISecrets.__helm_docs_example__.status | object | `{}` | Optional resource status rendered as-is. |
 | vaultStaticSecrets | object | `{"__helm_docs_example__":{"annotations":{},"apiVersion":"secrets.hashicorp.com/v1beta1","create":true,"destSec":"app-secret","destinationType":"","labels":{},"mount":"develop","namespace":"documentation-placeholder","path":"application/dev/envs","refreshAfter":"1m","restartTargets":[],"spec":{},"type":"Opaque","vaultAuthRef":"documentation-placeholder","vaultType":"kv-v2"}}` | VaultStaticSecret resources keyed by resource name. |
 | vaultStaticSecrets.__helm_docs_example__.annotations | object | `{}` | Resource-specific annotations. |
 | vaultStaticSecrets.__helm_docs_example__.apiVersion | string | `"secrets.hashicorp.com/v1beta1"` | Per-resource apiVersion override. |
@@ -88,7 +163,7 @@ This section is generated from [values.yaml](values.yaml) by `helm-docs`. Edit [
 ## Included Values Files
 
 - [values.yaml](values.yaml): minimal defaults that render no resources.
-- [values.yaml.example](values.yaml.example): complete example covering both supported resource types.
+- [values.yaml.example](values.yaml.example): complete example covering every supported resource type, including multiple resources per map.
 
 ## Testing
 

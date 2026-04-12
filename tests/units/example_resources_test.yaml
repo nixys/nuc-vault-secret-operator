@@ -1,6 +1,13 @@
 suite: example resources
 templates:
+  - templates/hcpauth.yaml
+  - templates/hcpvaultsecretsapp.yaml
+  - templates/secrettransformation.yaml
   - templates/vaultauth.yaml
+  - templates/vaultauthglobal.yaml
+  - templates/vaultconnection.yaml
+  - templates/vaultdynamicsecret.yaml
+  - templates/vaultpkisecret.yaml
   - templates/vaultstaticsecret.yaml
 release:
   name: unit-test
@@ -13,15 +20,57 @@ tests:
     asserts:
       - hasDocuments:
           count: 2
+        template: templates/hcpauth.yaml
+      - hasDocuments:
+          count: 2
+        template: templates/hcpvaultsecretsapp.yaml
+      - hasDocuments:
+          count: 2
+        template: templates/secrettransformation.yaml
+      - hasDocuments:
+          count: 2
         template: templates/vaultauth.yaml
       - hasDocuments:
-          count: 3
+          count: 2
+        template: templates/vaultauthglobal.yaml
+      - hasDocuments:
+          count: 2
+        template: templates/vaultconnection.yaml
+      - hasDocuments:
+          count: 2
+        template: templates/vaultdynamicsecret.yaml
+      - hasDocuments:
+          count: 2
+        template: templates/vaultpkisecret.yaml
+      - hasDocuments:
+          count: 2
         template: templates/vaultstaticsecret.yaml
 
   - it: renders the expected example manifests
     values:
       - ../../values.yaml.example
     asserts:
+      - containsDocument:
+          kind: HCPAuth
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: app-hcp-auth
+          namespace: secrets-system
+          any: true
+        template: templates/hcpauth.yaml
+      - containsDocument:
+          kind: HCPVaultSecretsApp
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: app-secrets-app
+          namespace: app
+          any: true
+        template: templates/hcpvaultsecretsapp.yaml
+      - containsDocument:
+          kind: SecretTransformation
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: app-transformation
+          namespace: app
+          any: true
+        template: templates/secrettransformation.yaml
       - containsDocument:
           kind: VaultAuth
           apiVersion: secrets.hashicorp.com/v1beta1
@@ -30,6 +79,34 @@ tests:
           any: true
         template: templates/vaultauth.yaml
       - containsDocument:
+          kind: VaultAuthGlobal
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: shared-kubernetes-auth
+          namespace: secrets-system
+          any: true
+        template: templates/vaultauthglobal.yaml
+      - containsDocument:
+          kind: VaultConnection
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: primary-vault
+          namespace: secrets-system
+          any: true
+        template: templates/vaultconnection.yaml
+      - containsDocument:
+          kind: VaultDynamicSecret
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: db-creds
+          namespace: app
+          any: true
+        template: templates/vaultdynamicsecret.yaml
+      - containsDocument:
+          kind: VaultPKISecret
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: api-tls
+          namespace: app
+          any: true
+        template: templates/vaultpkisecret.yaml
+      - containsDocument:
           kind: VaultStaticSecret
           apiVersion: secrets.hashicorp.com/v1beta1
           name: app-config
@@ -37,12 +114,26 @@ tests:
           any: true
         template: templates/vaultstaticsecret.yaml
       - containsDocument:
-          kind: VaultStaticSecret
+          kind: HCPAuth
           apiVersion: secrets.hashicorp.com/v1beta1
-          name: app-env
-          namespace: app
+          name: jobs-hcp-auth
+          namespace: secrets-system
           any: true
-        template: templates/vaultstaticsecret.yaml
+        template: templates/hcpauth.yaml
+      - containsDocument:
+          kind: HCPVaultSecretsApp
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: jobs-secrets-app
+          namespace: jobs
+          any: true
+        template: templates/hcpvaultsecretsapp.yaml
+      - containsDocument:
+          kind: SecretTransformation
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: jobs-transformation
+          namespace: jobs
+          any: true
+        template: templates/secrettransformation.yaml
       - containsDocument:
           kind: VaultAuth
           apiVersion: secrets.hashicorp.com/v1beta1
@@ -51,6 +142,34 @@ tests:
           any: true
         template: templates/vaultauth.yaml
       - containsDocument:
+          kind: VaultAuthGlobal
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: shared-jwt-auth
+          namespace: secrets-system
+          any: true
+        template: templates/vaultauthglobal.yaml
+      - containsDocument:
+          kind: VaultConnection
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: dr-vault
+          namespace: secrets-system
+          any: true
+        template: templates/vaultconnection.yaml
+      - containsDocument:
+          kind: VaultDynamicSecret
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: rabbitmq-creds
+          namespace: jobs
+          any: true
+        template: templates/vaultdynamicsecret.yaml
+      - containsDocument:
+          kind: VaultPKISecret
+          apiVersion: secrets.hashicorp.com/v1beta1
+          name: jobs-client-tls
+          namespace: jobs
+          any: true
+        template: templates/vaultpkisecret.yaml
+      - containsDocument:
           kind: VaultStaticSecret
           apiVersion: secrets.hashicorp.com/v1beta1
           name: jobs-env
@@ -58,24 +177,49 @@ tests:
           any: true
         template: templates/vaultstaticsecret.yaml
 
-  - it: renders the VaultAuth example
+  - it: renders the HCPAuth examples from the keyed map
     values:
       - ../../values.yaml.example
-    template: templates/vaultauth.yaml
+    template: templates/hcpauth.yaml
     documentSelector:
       path: metadata.name
-      value: app-auth
+      value: jobs-hcp-auth
     asserts:
       - isKind:
-          of: VaultAuth
+          of: HCPAuth
       - equal:
-          path: spec.mount
-          value: kubernetes_vsphere
-      - equal:
-          path: spec.kubernetes.serviceAccount
-          value: app-sa
+          path: spec.servicePrincipal.secretRef
+          value: hcp-jobs-sp
 
-  - it: renders multiple VaultAuth resources from the keyed map
+  - it: renders the HCPVaultSecretsApp examples from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/hcpvaultsecretsapp.yaml
+    documentSelector:
+      path: metadata.name
+      value: app-secrets-app
+    asserts:
+      - isKind:
+          of: HCPVaultSecretsApp
+      - equal:
+          path: spec.destination.name
+          value: app-hcp-config
+
+  - it: renders the SecretTransformation examples from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/secrettransformation.yaml
+    documentSelector:
+      path: metadata.name
+      value: app-transformation
+    asserts:
+      - isKind:
+          of: SecretTransformation
+      - equal:
+          path: spec.excludes[0]
+          value: password
+
+  - it: renders the VaultAuth examples from the keyed map
     values:
       - ../../values.yaml.example
     template: templates/vaultauth.yaml
@@ -92,7 +236,66 @@ tests:
           path: spec.kubernetes.serviceAccount
           value: jobs-sa
 
-  - it: renders the config secret example with rollout restarts
+  - it: renders the VaultAuthGlobal examples from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultauthglobal.yaml
+    documentSelector:
+      path: metadata.name
+      value: shared-jwt-auth
+    asserts:
+      - isKind:
+          of: VaultAuthGlobal
+      - equal:
+          path: spec.defaultAuthMethod
+          value: jwt
+
+  - it: renders the VaultConnection examples from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultconnection.yaml
+    documentSelector:
+      path: metadata.name
+      value: primary-vault
+    asserts:
+      - isKind:
+          of: VaultConnection
+      - equal:
+          path: spec.address
+          value: https://vault.service.consul:8200
+
+  - it: renders the VaultDynamicSecret examples from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultdynamicsecret.yaml
+    documentSelector:
+      path: metadata.name
+      value: db-creds
+    asserts:
+      - isKind:
+          of: VaultDynamicSecret
+      - equal:
+          path: spec.destination.name
+          value: app-db-creds
+      - equal:
+          path: spec.rolloutRestartTargets[0].name
+          value: app-api
+
+  - it: renders the VaultPKISecret examples from the keyed map
+    values:
+      - ../../values.yaml.example
+    template: templates/vaultpkisecret.yaml
+    documentSelector:
+      path: metadata.name
+      value: api-tls
+    asserts:
+      - isKind:
+          of: VaultPKISecret
+      - equal:
+          path: spec.commonName
+          value: api.example.internal
+
+  - it: renders the VaultStaticSecret examples from the keyed map
     values:
       - ../../values.yaml.example
     template: templates/vaultstaticsecret.yaml
@@ -106,35 +309,10 @@ tests:
           path: spec.destination.name
           value: app-config-secret
       - equal:
-          path: spec.destination.create
-          value: true
-      - equal:
           path: spec.rolloutRestartTargets[1].kind
           value: StatefulSet
-      - equal:
-          path: spec.rolloutRestartTargets[1].name
-          value: app-worker
 
-  - it: renders the env secret example with legacy type and no create flag
-    values:
-      - ../../values.yaml.example
-    template: templates/vaultstaticsecret.yaml
-    documentSelector:
-      path: metadata.name
-      value: app-env
-    asserts:
-      - isKind:
-          of: VaultStaticSecret
-      - equal:
-          path: spec.vaultAuthRef
-          value: app-auth
-      - equal:
-          path: spec.destination.type
-          value: kubernetes.io/basic-auth
-      - notExists:
-          path: spec.destination.create
-
-  - it: renders the jobs secret example with explicit VaultAuth reference
+  - it: renders the second VaultStaticSecret example without destination.create
     values:
       - ../../values.yaml.example
     template: templates/vaultstaticsecret.yaml
@@ -145,8 +323,7 @@ tests:
       - isKind:
           of: VaultStaticSecret
       - equal:
-          path: spec.vaultAuthRef
-          value: jobs-auth
-      - equal:
+          path: spec.destination.type
+          value: kubernetes.io/basic-auth
+      - notExists:
           path: spec.destination.create
-          value: true

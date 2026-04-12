@@ -1,6 +1,8 @@
-# Example values for the Vault Secret Operator chart.
+# Example values for all supported Vault Secrets Operator resources in this chart.
 # Render with:
 #   helm template nuc-vault-secret-operator . -f values.yaml.example
+
+enabled: true
 
 nameOverride: vault-secrets
 
@@ -10,8 +12,104 @@ commonAnnotations:
   team: platform
 
 apiVersions:
+  hcpAuth: secrets.hashicorp.com/v1beta1
+  hcpVaultSecretsApp: secrets.hashicorp.com/v1beta1
+  secretTransformation: secrets.hashicorp.com/v1beta1
   vaultAuth: secrets.hashicorp.com/v1beta1
+  vaultAuthGlobal: secrets.hashicorp.com/v1beta1
+  vaultConnection: secrets.hashicorp.com/v1beta1
+  vaultDynamicSecret: secrets.hashicorp.com/v1beta1
+  vaultPKISecret: secrets.hashicorp.com/v1beta1
   vaultStaticSecret: secrets.hashicorp.com/v1beta1
+
+hcpAuths:
+  app-hcp-auth:
+    namespace: secrets-system
+    labels:
+      component: hcp-auth
+    annotations:
+      note: app
+    spec:
+      organizationID: 11111111-1111-1111-1111-111111111111
+      projectID: 22222222-2222-2222-2222-222222222222
+      servicePrincipal:
+        secretRef: hcp-app-sp
+      allowedNamespaces:
+        - app
+        - payments
+  jobs-hcp-auth:
+    namespace: secrets-system
+    labels:
+      component: hcp-auth
+    annotations:
+      note: jobs
+    spec:
+      organizationID: 11111111-1111-1111-1111-111111111111
+      projectID: 33333333-3333-3333-3333-333333333333
+      servicePrincipal:
+        secretRef: hcp-jobs-sp
+      allowedNamespaces:
+        - jobs
+
+hcpVaultSecretsApps:
+  app-secrets-app:
+    namespace: app
+    labels:
+      component: hcp-app
+    annotations:
+      note: app
+    spec:
+      appName: app-config
+      hcpAuthRef: app-hcp-auth
+      refreshAfter: 30s
+      destination:
+        name: app-hcp-config
+        create: true
+        labels:
+          sync: "true"
+  jobs-secrets-app:
+    namespace: jobs
+    labels:
+      component: hcp-app
+    annotations:
+      note: jobs
+    spec:
+      appName: jobs-env
+      hcpAuthRef: jobs-hcp-auth
+      refreshAfter: 45s
+      destination:
+        name: jobs-hcp-env
+        create: false
+
+secretTransformations:
+  app-transformation:
+    namespace: app
+    labels:
+      component: transformation
+    annotations:
+      note: app
+    spec:
+      excludes:
+        - password
+      templates:
+        app-config.json:
+          text: |
+            {"username":"{{ .username }}","url":"{{ .url }}"}
+  jobs-transformation:
+    namespace: jobs
+    labels:
+      component: transformation
+    annotations:
+      note: jobs
+    spec:
+      includes:
+        - username
+        - password
+      templates:
+        .env:
+          text: |
+            USERNAME={{ .username }}
+            PASSWORD={{ .password }}
 
 vaultAuths:
   app-auth:
@@ -19,7 +117,7 @@ vaultAuths:
     labels:
       component: auth
     annotations:
-      note: auth
+      note: app
     method: kubernetes
     mount: kubernetes_vsphere
     role: backend_services_example
@@ -34,6 +132,127 @@ vaultAuths:
     mount: kubernetes_jobs
     role: batch_jobs_example
     serviceAccount: jobs-sa
+
+vaultAuthGlobals:
+  shared-kubernetes-auth:
+    namespace: secrets-system
+    labels:
+      component: auth-global
+    annotations:
+      note: kubernetes
+    spec:
+      defaultAuthMethod: kubernetes
+      kubernetes:
+        mount: kubernetes
+        namespace: vault
+        serviceAccount: vault-auth
+        tokenAudiences:
+          - vault
+  shared-jwt-auth:
+    namespace: secrets-system
+    labels:
+      component: auth-global
+    annotations:
+      note: jwt
+    spec:
+      defaultAuthMethod: jwt
+      jwt:
+        mount: jwt
+        role: ci-pipelines
+        secretRef: jwt-auth-secret
+
+vaultConnections:
+  primary-vault:
+    namespace: secrets-system
+    labels:
+      component: connection
+    annotations:
+      note: primary
+    spec:
+      address: https://vault.service.consul:8200
+      skipTLSVerify: false
+      timeout: 30s
+      tlsServerName: vault.service.consul
+  dr-vault:
+    namespace: secrets-system
+    labels:
+      component: connection
+    annotations:
+      note: disaster-recovery
+    spec:
+      address: https://vault-dr.service.consul:8200
+      skipTLSVerify: true
+      timeout: 10s
+
+vaultDynamicSecrets:
+  db-creds:
+    namespace: app
+    labels:
+      component: dynamic-secret
+    annotations:
+      note: postgres
+    spec:
+      vaultAuthRef: app-auth
+      mount: database
+      path: creds/app-readonly
+      refreshAfter: 20s
+      destination:
+        name: app-db-creds
+        create: true
+        transformation:
+          excludes:
+            - lease_id
+      rolloutRestartTargets:
+        - kind: Deployment
+          name: app-api
+  rabbitmq-creds:
+    namespace: jobs
+    labels:
+      component: dynamic-secret
+    annotations:
+      note: rabbitmq
+    spec:
+      vaultAuthRef: jobs-auth
+      mount: rabbitmq
+      path: creds/jobs-worker
+      refreshAfter: 1m
+      destination:
+        name: jobs-rabbitmq-creds
+        create: false
+
+vaultPKISecrets:
+  api-tls:
+    namespace: app
+    labels:
+      component: pki-secret
+    annotations:
+      note: ingress
+    spec:
+      vaultAuthRef: app-auth
+      mount: pki
+      path: issue/app
+      commonName: api.example.internal
+      ttl: 24h
+      format: pem
+      destination:
+        name: api-tls
+        create: true
+  jobs-client-tls:
+    namespace: jobs
+    labels:
+      component: pki-secret
+    annotations:
+      note: jobs
+    spec:
+      vaultAuthRef: jobs-auth
+      mount: pki
+      path: issue/jobs
+      commonName: jobs.example.internal
+      ttl: 12h
+      format: pem_bundle
+      destination:
+        name: jobs-client-tls
+        create: false
 
 vaultStaticSecrets:
   app-config:
@@ -53,19 +272,6 @@ vaultStaticSecrets:
       - app
       - kind: StatefulSet
         name: app-worker
-  app-env:
-    namespace: app
-    labels:
-      component: secret
-    annotations:
-      note: env
-    vaultAuthRef: app-auth
-    mount: kv-apps
-    path: app/dev/env
-    refreshAfter: 30s
-    destSec: app-env-secret
-    create: false
-    type: kubernetes.io/basic-auth
   jobs-env:
     namespace: jobs
     labels:
@@ -77,5 +283,5 @@ vaultStaticSecrets:
     path: jobs/dev/env
     refreshAfter: 45s
     destSec: jobs-env-secret
-    create: true
-    destinationType: Opaque
+    create: false
+    type: kubernetes.io/basic-auth
