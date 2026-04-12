@@ -283,13 +283,16 @@ tests:
     template: templates/vaultauthglobal.yaml
     documentSelector:
       path: metadata.name
-      value: shared-jwt-auth
+      value: shared-kubernetes-auth
     asserts:
       - isKind:
           of: VaultAuthGlobal
       - equal:
           path: spec.defaultAuthMethod
-          value: jwt
+          value: kubernetes
+      - equal:
+          path: spec.kubernetes.audiences[0]
+          value: vault
 
   - it: renders the VaultConnection examples from the keyed map
     values:
@@ -332,6 +335,9 @@ tests:
     asserts:
       - isKind:
           of: VaultPKISecret
+      - equal:
+          path: spec.role
+          value: app
       - equal:
           path: spec.commonName
           value: api.example.internal
