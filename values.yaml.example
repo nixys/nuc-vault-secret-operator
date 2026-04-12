@@ -175,7 +175,7 @@ vaultAuthGlobals:
         mount: kubernetes
         namespace: vault
         serviceAccount: vault-auth
-        tokenAudiences:
+        audiences:
           - vault
   shared-jwt-auth:
     namespace: secrets-system
@@ -259,7 +259,7 @@ vaultPKISecrets:
     spec:
       vaultAuthRef: app-auth
       mount: pki
-      path: issue/app
+      role: app
       commonName: api.example.internal
       ttl: 24h
       format: pem
@@ -275,7 +275,7 @@ vaultPKISecrets:
     spec:
       vaultAuthRef: jobs-auth
       mount: pki
-      path: issue/jobs
+      role: jobs
       commonName: jobs.example.internal
       ttl: 12h
       format: pem_bundle

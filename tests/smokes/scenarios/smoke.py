@@ -230,6 +230,7 @@ def check_example_render(context: SmokeContext) -> None:
         documents, kind="VaultAuthGlobal", name="shared-kubernetes-auth"
     )
     render.assert_path(shared_auth_global, "spec.defaultAuthMethod", "kubernetes")
+    render.assert_path(shared_auth_global, "spec.kubernetes.audiences[0]", "vault")
 
     primary_connection = render.select_document(
         documents, kind="VaultConnection", name="primary-vault"
@@ -243,6 +244,7 @@ def check_example_render(context: SmokeContext) -> None:
     render.assert_path(dynamic_secret, "spec.rolloutRestartTargets[0].name", "app-api")
 
     pki_secret = render.select_document(documents, kind="VaultPKISecret", name="api-tls")
+    render.assert_path(pki_secret, "spec.role", "app")
     render.assert_path(pki_secret, "spec.commonName", "api.example.internal")
 
     app_config = render.select_document(
