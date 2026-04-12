@@ -101,10 +101,25 @@ def check_rendering_contract(context: SmokeContext) -> None:
     )
 
     documents = render.load_documents(output_path)
-    render.assert_doc_count(documents, 2)
+    render.assert_doc_count(documents, 4)
+
+    hcp_auth = render.select_document(documents, kind="HCPAuth", name="merged-hcp-auth")
+    render.assert_path(hcp_auth, "apiVersion", "example.net/v1alpha1")
+    render.assert_path(hcp_auth, "metadata.namespace", context.namespace)
+    render.assert_path(
+        hcp_auth,
+        "metadata.labels[app.kubernetes.io/name]",
+        "vault-platform",
+    )
+    render.assert_path(hcp_auth, "metadata.labels.platform", "vso")
+    render.assert_path(hcp_auth, "metadata.labels.component", "hcp-auth")
+    render.assert_path(hcp_auth, "metadata.labels.tier", "control")
+    render.assert_path(hcp_auth, "metadata.annotations.team", "platform")
+    render.assert_path(hcp_auth, "metadata.annotations.note", "external-hcp")
+    render.assert_path(hcp_auth, "spec.servicePrincipal.secretRef", "hcp-sp")
 
     vault_auth = render.select_document(documents, kind="VaultAuth", name="merged-auth")
-    render.assert_path(vault_auth, "apiVersion", "example.net/v1alpha1")
+    render.assert_path(vault_auth, "apiVersion", "example.net/v1alpha2")
     render.assert_path(vault_auth, "metadata.namespace", context.namespace)
     render.assert_path(
         vault_auth,
@@ -116,13 +131,26 @@ def check_rendering_contract(context: SmokeContext) -> None:
     render.assert_path(vault_auth, "metadata.labels.tier", "control")
     render.assert_path(vault_auth, "metadata.annotations.team", "platform")
     render.assert_path(vault_auth, "metadata.annotations.note", "external")
+    render.assert_path(vault_auth, "spec.vaultConnectionRef", "merged-connection")
+    render.assert_path(vault_auth, "spec.namespace", "team-merged")
+    render.assert_path(vault_auth, "spec.allowedNamespaces[0]", "apps")
+    render.assert_path(vault_auth, "spec.headers[x-auth-source]", "merged")
     render.assert_path(vault_auth, "spec.mount", "kubernetes_eks")
     render.assert_path(vault_auth, "spec.kubernetes.role", "merged-role")
+
+    connection = render.select_document(
+        documents, kind="VaultConnection", name="merged-connection"
+    )
+    render.assert_path(connection, "apiVersion", "example.net/v1alpha3")
+    render.assert_path(connection, "metadata.namespace", context.namespace)
+    render.assert_path(connection, "metadata.labels.component", "connection")
+    render.assert_path(connection, "metadata.annotations.note", "external-connection")
+    render.assert_path(connection, "spec.address", "https://vault.example.net:8200")
 
     secret = render.select_document(
         documents, kind="VaultStaticSecret", name="merged-secret"
     )
-    render.assert_path(secret, "apiVersion", "example.net/v1alpha2")
+    render.assert_path(secret, "apiVersion", "example.net/v1alpha4")
     render.assert_path(secret, "metadata.namespace", context.namespace)
     render.assert_path(
         secret,
@@ -133,51 +161,120 @@ def check_rendering_contract(context: SmokeContext) -> None:
     render.assert_path(secret, "metadata.annotations.team", "platform")
     render.assert_path(secret, "metadata.annotations.note", "external-secret")
     render.assert_path(secret, "spec.vaultAuthRef", "merged-auth")
+    render.assert_path(secret, "spec.namespace", "team-merged")
+    render.assert_path(secret, "spec.version", 7)
+    render.assert_path(secret, "spec.hmacSecretData", False)
     render.assert_path(secret, "spec.destination.name", "app-secret")
     render.assert_path(secret, "spec.destination.type", "kubernetes.io/dockerconfigjson")
+    render.assert_path(secret, "spec.destination.overwrite", True)
+    render.assert_path(secret, "spec.destination.labels[synced-by]", "merged")
+    render.assert_path(secret, "spec.destination.annotations.source", "merged")
+    render.assert_path(secret, "spec.destination.transformation.excludes[0]", "password")
+    render.assert_path(secret, "spec.syncConfig.instantUpdates", True)
     render.assert_path_missing(secret, "spec.destination.create")
 
 
 def check_example_render(context: SmokeContext) -> None:
     _, documents = render_example(context, "example-render.yaml")
-    render.assert_doc_count(documents, 5)
+    render.assert_doc_count(documents, 18)
     render.assert_kinds(
         documents,
         {
+            "HCPAuth",
+            "HCPVaultSecretsApp",
+            "SecretTransformation",
             "VaultAuth",
+            "VaultAuthGlobal",
+            "VaultConnection",
+            "VaultDynamicSecret",
+            "VaultPKISecret",
             "VaultStaticSecret",
         },
     )
 
+    app_hcp_auth = render.select_document(documents, kind="HCPAuth", name="app-hcp-auth")
+    render.assert_path(app_hcp_auth, "metadata.namespace", "secrets-system")
+    render.assert_path(app_hcp_auth, "spec.servicePrincipal.secretRef", "hcp-app-sp")
+
+    jobs_hcp_auth = render.select_document(documents, kind="HCPAuth", name="jobs-hcp-auth")
+    render.assert_path(jobs_hcp_auth, "metadata.namespace", "secrets-system")
+    render.assert_path(jobs_hcp_auth, "spec.servicePrincipal.secretRef", "hcp-jobs-sp")
+
+    app_hcp_app = render.select_document(
+        documents, kind="HCPVaultSecretsApp", name="app-secrets-app"
+    )
+    render.assert_path(app_hcp_app, "metadata.namespace", "app")
+    render.assert_path(app_hcp_app, "spec.destination.name", "app-hcp-config")
+
+    jobs_transformation = render.select_document(
+        documents, kind="SecretTransformation", name="jobs-transformation"
+    )
+    render.assert_path(jobs_transformation, "metadata.namespace", "jobs")
+    render.assert_path(jobs_transformation, "spec.includes[0]", "username")
+
     vault_auth = render.select_document(documents, kind="VaultAuth", name="app-auth")
     render.assert_path(vault_auth, "metadata.namespace", "secrets-system")
+    render.assert_path(vault_auth, "spec.vaultConnectionRef", "primary-vault")
+    render.assert_path(vault_auth, "spec.vaultAuthGlobalRef.name", "shared-kubernetes-auth")
+    render.assert_path(vault_auth, "spec.namespace", "team-a")
     render.assert_path(vault_auth, "spec.kubernetes.serviceAccount", "app-sa")
+    render.assert_path(vault_auth, "spec.kubernetes.tokenExpirationSeconds", 900)
 
     jobs_auth = render.select_document(documents, kind="VaultAuth", name="jobs-auth")
     render.assert_path(jobs_auth, "metadata.namespace", "secrets-system")
-    render.assert_path(jobs_auth, "spec.kubernetes.serviceAccount", "jobs-sa")
+    render.assert_path(jobs_auth, "spec.method", "jwt")
+    render.assert_path(jobs_auth, "spec.jwt.secretRef", "jobs-jwt")
+    render.assert_path(jobs_auth, "spec.storageEncryption.keyName", "jobs-auth-cache")
+
+    shared_auth_global = render.select_document(
+        documents, kind="VaultAuthGlobal", name="shared-kubernetes-auth"
+    )
+    render.assert_path(shared_auth_global, "spec.defaultAuthMethod", "kubernetes")
+
+    primary_connection = render.select_document(
+        documents, kind="VaultConnection", name="primary-vault"
+    )
+    render.assert_path(primary_connection, "spec.address", "https://vault.service.consul:8200")
+
+    dynamic_secret = render.select_document(
+        documents, kind="VaultDynamicSecret", name="db-creds"
+    )
+    render.assert_path(dynamic_secret, "spec.destination.name", "app-db-creds")
+    render.assert_path(dynamic_secret, "spec.rolloutRestartTargets[0].name", "app-api")
+
+    pki_secret = render.select_document(documents, kind="VaultPKISecret", name="api-tls")
+    render.assert_path(pki_secret, "spec.commonName", "api.example.internal")
 
     app_config = render.select_document(
         documents, kind="VaultStaticSecret", name="app-config"
     )
     render.assert_path(app_config, "metadata.namespace", "app")
+    render.assert_path(app_config, "spec.namespace", "team-a")
+    render.assert_path(app_config, "spec.version", 3)
+    render.assert_path(app_config, "spec.hmacSecretData", True)
     render.assert_path(app_config, "spec.destination.name", "app-config-secret")
+    render.assert_path(app_config, "spec.destination.overwrite", True)
+    render.assert_path(app_config, "spec.destination.labels[synced-by]", "vso")
+    render.assert_path(app_config, "spec.destination.annotations[secret-source]", "vault")
+    render.assert_path(
+        app_config, "spec.destination.transformation.excludes[0]", "password"
+    )
+    render.assert_path(app_config, "spec.syncConfig.instantUpdates", True)
     render.assert_path(app_config, "spec.rolloutRestartTargets[1].kind", "StatefulSet")
     render.assert_path(app_config, "spec.rolloutRestartTargets[1].name", "app-worker")
 
-    app_env = render.select_document(documents, kind="VaultStaticSecret", name="app-env")
-    render.assert_path(app_env, "spec.vaultAuthRef", "app-auth")
-    render.assert_path(app_env, "spec.destination.type", "kubernetes.io/basic-auth")
-    render.assert_path_missing(app_env, "spec.destination.create")
-
     jobs_env = render.select_document(documents, kind="VaultStaticSecret", name="jobs-env")
     render.assert_path(jobs_env, "spec.vaultAuthRef", "jobs-auth")
-    render.assert_path(jobs_env, "spec.destination.create", True)
+    render.assert_path(jobs_env, "spec.namespace", "team-b")
+    render.assert_path(jobs_env, "spec.version", 1)
+    render.assert_path(jobs_env, "spec.hmacSecretData", False)
+    render.assert_path(jobs_env, "spec.destination.type", "kubernetes.io/basic-auth")
+    render.assert_path_missing(jobs_env, "spec.destination.create")
 
 
 def check_example_kubeconform(context: SmokeContext) -> None:
     output_path, documents = render_example(context, "example-kubeconform.yaml")
-    render.assert_doc_count(documents, 5)
+    render.assert_doc_count(documents, 18)
 
     payload = kubeconform.validate(
         manifest_path=output_path,
